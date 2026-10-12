@@ -1,6 +1,10 @@
 import Booking from "../models/Booking.js";
 import Room from "../models/Room.js";
 import Hotel from "../models/Hotel.js";
+import User from "../models/User.js";
+import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
+import { randomBytes } from "node:crypto";
 
 export const createBooking = async (req, res, next) => {
   try {
@@ -224,5 +228,371 @@ export const getUserBookings = async (
     );
   } catch (err) {
     next(err);
+  }
+};
+// ===============================
+// WHATSAPP BOOKING
+// Existing booking functions remain unchanged
+// ===============================
+
+export const createWhatsappBooking = async (req, res) => {
+  let savedBooking = null;
+  let roomToUpdate = null;
+  let roomNumberToUpdate = null;
+  let stayDateKeys = [];
+
+  try {
+    const {
+      whatsappNumber,
+      guestName,
+      guestEmail,
+      hotelId,
+      checkIn: checkInValue,
+      checkOut: checkOutValue,
+      roomNumberId,
+    } = req.body;
+
+    // Validate required fields
+    if (
+      !whatsappNumber ||
+      !guestName ||
+      !guestEmail ||
+      !hotelId ||
+      !checkInValue ||
+      !checkOutValue
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Required booking details are missing",
+      });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(hotelId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid property ID",
+      });
+    }
+
+    const email = String(guestEmail)
+      .trim()
+      .toLowerCase();
+
+    // Parse date-only values in UTC
+    const parseDateOnly = (value) => {
+      const dateText = String(value).slice(0, 10);
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateText)) {
+        return null;
+      }
+
+      const date = new Date(
+        `${dateText}T00:00:00.000Z`
+      );
+
+      if (
+        Number.isNaN(date.getTime()) ||
+        date.toISOString().slice(0, 10) !== dateText
+      ) {
+        return null;
+      }
+
+      return date;
+    };
+
+    const checkIn = parseDateOnly(checkInValue);
+    const checkOut = parseDateOnly(checkOutValue);
+
+    if (
+      !checkIn ||
+      !checkOut ||
+      checkOut <= checkIn
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid check-in or check-out date",
+      });
+    }
+
+    const nights = Math.round(
+      (checkOut.getTime() - checkIn.getTime()) /
+        (24 * 60 * 60 * 1000)
+    );
+
+    // Build the dates occupied overnight
+    stayDateKeys = [];
+
+    for (
+      let time = checkIn.getTime();
+      time < checkOut.getTime();
+      time += 24 * 60 * 60 * 1000
+    ) {
+      stayDateKeys.push(
+        new Date(time).toISOString().slice(0, 10)
+      );
+    }
+
+    // Find the selected property
+    const hotel = await Hotel.findById(hotelId);
+
+    if (!hotel) {
+      return res.status(404).json({
+        success: false,
+        message: "Property not found",
+      });
+    }
+
+    // Preserve the direct-booking types used by the existing controller
+    const directBookingTypes = [
+      "apartment",
+      "apartments",
+      "flat",
+      "flats",
+      "resort",
+      "resorts",
+      "villa",
+      "villas",
+      "cottage",
+      "cottages",
+    ];
+
+    const propertyType = String(
+      hotel.type || ""
+    )
+      .trim()
+      .toLowerCase();
+
+    const isDirectBooking = directBookingTypes.includes(
+      propertyType
+    );
+
+    let room = null;
+    let roomNumber = null;
+    let unitPrice = 0;
+
+    // Hotel/hostel booking requires an actual room number ID
+    if (!isDirectBooking) {
+      if (
+        !roomNumberId ||
+        !mongoose.Types.ObjectId.isValid(roomNumberId)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Please select a valid room number",
+        });
+      }
+
+      room = await Room.findOne({
+        _id: {
+          $in: hotel.rooms || [],
+        },
+        "roomNumbers._id": roomNumberId,
+      });
+
+      if (!room) {
+        return res.status(404).json({
+          success: false,
+          message: "Selected room was not found in this property",
+        });
+      }
+
+      roomNumber = room.roomNumbers.id(roomNumberId);
+
+      if (!roomNumber) {
+        return res.status(404).json({
+          success: false,
+          message: "Room number was not found",
+        });
+      }
+
+      // Check the dates against this exact room number
+      const dateKey = (value) => {
+        if (
+          value &&
+          typeof value === "object" &&
+          !(value instanceof Date)
+        ) {
+          value =
+            value.date ??
+            value.day ??
+            value.value;
+        }
+
+        if (!value) return null;
+
+        const parsed = new Date(value);
+
+        if (Number.isNaN(parsed.getTime())) {
+          return null;
+        }
+
+        return parsed.toISOString().slice(0, 10);
+      };
+
+      const unavailableDates = (
+        roomNumber.unavailableDates || []
+      )
+        .map(dateKey)
+        .filter(Boolean);
+
+      const isUnavailable = stayDateKeys.some(
+        (date) => unavailableDates.includes(date)
+      );
+
+      if (isUnavailable) {
+        return res.status(409).json({
+          success: false,
+          message:
+            "This room is no longer available for the selected dates. Please choose another room.",
+        });
+      }
+
+      const numericRoomNumber = Number(
+        roomNumber.number
+      );
+
+      if (!Number.isFinite(numericRoomNumber)) {
+        return res.status(400).json({
+          success: false,
+          message: "Selected room number is invalid",
+        });
+      }
+
+      unitPrice = Number(room.price || 0);
+      roomToUpdate = room;
+      roomNumberToUpdate = roomNumber;
+    } else {
+      // Apartment/flat/villa/resort: no room selection
+      unitPrice = Number(hotel.cheapestPrice || 0);
+    }
+
+    if (
+      !Number.isFinite(unitPrice) ||
+      unitPrice <= 0
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "The selected property's price is invalid",
+      });
+    }
+
+    // Reuse a registered account when the email already exists
+    let user = await User.findOne({
+      email,
+    });
+
+    if (!user) {
+      const nameBase =
+        String(guestName)
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_")
+          .replace(/^_+|_+$/g, "")
+          .slice(0, 30) || "stayvora_guest";
+
+      const phoneSuffix =
+        String(whatsappNumber)
+          .replace(/\D/g, "")
+          .slice(-8) || "guest";
+
+      let username = "";
+      let usernameExists = true;
+
+      // Generate a unique username
+      while (usernameExists) {
+        username =
+          `${nameBase}_${phoneSuffix}_` +
+          randomBytes(3).toString("hex");
+
+        usernameExists = Boolean(
+          await User.exists({
+            username,
+          })
+        );
+      }
+
+      // Generate a random inaccessible password for the chatbot-created account
+      const randomPassword = randomBytes(32).toString("hex");
+      const hashedPassword = await bcrypt.hash(
+        randomPassword,
+        10
+      );
+
+      user = await User.create({
+        username,
+        email,
+        country: "India",
+        city: String(
+          hotel.city || "Unknown"
+        ),
+        password: hashedPassword,
+      });
+    }
+
+    // Create the booking using the existing Booking schema
+    const booking = new Booking({
+      user: user._id,
+      hotel: hotel._id,
+      rooms: isDirectBooking
+        ? []
+        : [
+            {
+              roomId: room._id,
+              roomNumber: Number(roomNumber.number),
+              price: unitPrice,
+            },
+          ],
+      checkIn,
+      checkOut,
+      totalPrice: unitPrice * nights,
+    });
+
+    savedBooking = await booking.save();
+
+    // Reserve the selected room dates as well
+    if (
+      roomToUpdate &&
+      roomNumberToUpdate
+    ) {
+      const reservedDates = stayDateKeys.map(
+        (date) => new Date(`${date}T00:00:00.000Z`)
+      );
+
+      roomNumberToUpdate.unavailableDates = [
+        ...(roomNumberToUpdate.unavailableDates || []),
+        ...reservedDates,
+      ];
+
+      try {
+        await roomToUpdate.save();
+      } catch (availabilityError) {
+        // Avoid leaving a confirmed booking if room reservation failed
+        await Booking.findByIdAndDelete(
+          savedBooking._id
+        );
+
+        savedBooking = null;
+
+        throw availabilityError;
+      }
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: "Booking created successfully",
+      booking: savedBooking,
+    });
+  } catch (error) {
+    console.error(
+      "WHATSAPP BOOKING ERROR:",
+      error
+    );
+
+    // Do not silently report success when saving fails
+    return res.status(500).json({
+      success: false,
+      message:
+        "Booking could not be completed. Please try again.",
+    });
   }
 };
