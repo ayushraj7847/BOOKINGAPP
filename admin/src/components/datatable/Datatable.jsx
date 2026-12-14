@@ -1,27 +1,25 @@
 import "./datatable.scss";
 import { DataGrid } from "@mui/x-data-grid";
 import { Link, useLocation } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import axios from "axios";
+import { AuthContext } from "../../context/AuthContext";
 
 const API_URL =
   process.env.REACT_APP_API_URL ||
   "https://stayvora-backend.onrender.com/api";
-  
+
 const Datatable = ({ columns }) => {
   const location = useLocation();
+  const { user } = useContext(AuthContext);
 
-  // Get current page path
   const path = location.pathname.split("/")[1];
-
-  // API route mapping
   const apiPath = path === "users" ? "user" : path;
 
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  // Fetch live data from Render backend
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -36,54 +34,36 @@ const Datatable = ({ columns }) => {
           ? res.data
           : res.data?.data || res.data?.users || res.data?.bookings || [];
 
-        // Format booking data for DataGrid
         const formattedData = responseData.map((item) => {
           if (path === "bookings") {
             return {
               ...item,
-
-              // User details
-              userName: item.user?.username || "N/A",
-              userEmail: item.user?.email || "N/A",
-
-              // Hotel details
+              userName: item.guestName || item.user?.username || "N/A",
+              userEmail: item.guestEmail || item.user?.email || "N/A",
               hotelName: item.hotel?.name || "N/A",
               hotelCity: item.hotel?.city || "N/A",
-
-              // Rooms
-              roomCount: Array.isArray(item.rooms)
-                ? item.rooms.length
-                : 0,
-
-              // Total amount
+              roomCount: Array.isArray(item.rooms) ? item.rooms.length : 0,
               bookingAmount: Number(item.totalPrice || 0),
-
-              // Booking dates
               bookingCheckIn: item.checkIn
                 ? new Date(item.checkIn).toLocaleDateString("en-IN")
                 : "N/A",
-
               bookingCheckOut: item.checkOut
                 ? new Date(item.checkOut).toLocaleDateString("en-IN")
                 : "N/A",
-
-              // Created date
               bookingCreatedAt: item.createdAt
                 ? new Date(item.createdAt).toLocaleDateString("en-IN")
                 : "N/A",
             };
           }
-
           return item;
         });
 
         setList(formattedData);
-      } catch (error) {
+      } catch (err) {
         console.log(
           "DATATABLE FETCH ERROR:",
-          error.response?.data || error.message
+          err.response?.data || err.message
         );
-
         setError(true);
         setList([]);
       } finally {
@@ -94,87 +74,115 @@ const Datatable = ({ columns }) => {
     fetchData();
   }, [apiPath, path]);
 
-  // Delete data
   const handleDelete = async (id) => {
     try {
-      console.log("Deleting ID:", id);
+      const deleteUrl =
+        path === "rooms" && user?.hotelId
+          ? `${API_URL}/rooms/${id}/${user.hotelId}`
+          : `${API_URL}/${apiPath}/${id}`;
 
-      const res = await axios.delete(
-        `${API_URL}/${apiPath}/${id}`,
-        {
-          withCredentials: true,
-        }
+      await axios.delete(deleteUrl, { withCredentials: true });
+      setList((prevList) => prevList.filter((item) => item._id !== id));
+    } catch (err) {
+      alert(err.response?.data?.message || "Delete failed!");
+    }
+  };
+
+  const handleToggleStatus = async (row) => {
+    const nextStatus = row.status === "Confirmed" ? "Cancelled" : "Confirmed";
+    try {
+      const res = await axios.put(
+        `${API_URL}/bookings/${row._id}/status`,
+        { status: nextStatus },
+        { withCredentials: true }
       );
-
-      console.log("DELETE SUCCESS:", res.data);
-
-      setList((prevList) =>
-        prevList.filter((item) => item._id !== id)
+      setList((prev) =>
+        prev.map((item) =>
+          item._id === row._id ? { ...item, status: res.data.status || nextStatus } : item
+        )
       );
-    } catch (error) {
-      console.log(
-        "DELETE ERROR:",
-        error.response?.data || error.message
-      );
-
+    } catch (err) {
       alert(
-        error.response?.data?.message ||
-          "Delete failed!"
+        err.response?.data?.message ||
+          "Status update failed. Ensure backend is up to date."
       );
     }
   };
 
-  // Action column
   const actionColumn = [
     {
       field: "action",
-      headerName: "Action",
-      width: 200,
+      headerName: "Actions",
+      width: 210,
       sortable: false,
-
-      renderCell: (params) => {
-        return (
-          <div className="cellAction">
+      renderCell: (params) => (
+        <div className="cellAction">
+          {path === "bookings" ? (
+            <button
+              type="button"
+              className="viewButton"
+              onClick={() => handleToggleStatus(params.row)}
+            >
+              {params.row.status === "Confirmed" ? "Cancel" : "Confirm"}
+            </button>
+          ) : (
             <Link
               to={`/${path}/${params.row._id}`}
               style={{ textDecoration: "none" }}
             >
-              <div className="viewButton">
-                View
-              </div>
+              <div className="viewButton">View</div>
             </Link>
+          )}
 
-            <div
+          {path !== "bookings" && (
+            <button
+              type="button"
               className="deleteButton"
-              onClick={() =>
-                handleDelete(params.row._id)
-              }
+              onClick={() => handleDelete(params.row._id)}
             >
               Delete
-            </div>
-          </div>
-        );
-      },
+            </button>
+          )}
+        </div>
+      ),
     },
   ];
 
-  // Loading
+  const titleMap = {
+    hotels: "Properties",
+    rooms: "Rooms",
+    users: "Guests",
+    bookings: "Bookings",
+  };
+
+  const subtitleMap = {
+    hotels: "Manage listed properties and pricing.",
+    rooms: "Configure room types, rates, and room numbers.",
+    users: "Guests who have booked with your property.",
+    bookings: "Review and manage reservations for your property.",
+  };
+
   if (loading) {
     return (
       <div className="datatable">
         <div className="datatableTitle">
-          Loading {path}...
+          <div>
+            <h1>{titleMap[path] || path}</h1>
+            <p>Loading records...</p>
+          </div>
         </div>
       </div>
     );
   }
 
-  // Error
   if (error) {
     return (
       <div className="datatable">
         <div className="datatableTitle">
-          Error loading {path}
+          <div>
+            <h1>{titleMap[path] || path}</h1>
+            <p>Unable to load {path} right now.</p>
+          </div>
         </div>
       </div>
     );
@@ -183,25 +191,30 @@ const Datatable = ({ columns }) => {
   return (
     <div className="datatable">
       <div className="datatableTitle">
-        {path}
+        <div>
+          <h1>{titleMap[path] || path}</h1>
+          <p>{subtitleMap[path] || ""}</p>
+        </div>
 
-        <Link
-          to={`/${path}/new`}
-          className="link"
-        >
-          Add New
-        </Link>
+        {path !== "bookings" && (
+          <Link to={`/${path}/new`} className="sv-btn-primary">
+            + Add new
+          </Link>
+        )}
       </div>
 
-      <DataGrid
-        className="datagrid"
-        rows={list}
-        columns={columns.concat(actionColumn)}
-        pageSize={9}
-        rowsPerPageOptions={[9]}
-        checkboxSelection
-        getRowId={(row) => row._id}
-      />
+      <div className="datagrid-wrap">
+        <DataGrid
+          className="datagrid"
+          rows={list}
+          columns={columns.concat(actionColumn)}
+          pageSize={9}
+          rowsPerPageOptions={[9]}
+          getRowId={(row) => row._id}
+          autoHeight
+          disableSelectionOnClick
+        />
+      </div>
     </div>
   );
 };

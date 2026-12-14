@@ -14,7 +14,7 @@ const Login = () => {
     password: "",
   });
 
-  const { error, dispatch } = useContext(AuthContext);
+  const { error, loading, dispatch } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -33,14 +33,7 @@ const Login = () => {
       const res = await axios.post(
         `${API_URL}/hotels/admin/login`,
         credentials,
-        {
-          withCredentials: true,
-        }
-      );
-
-      console.log(
-        "HOTEL ADMIN LOGIN RESPONSE:",
-        res.data
+        { withCredentials: true }
       );
 
       if (res.data.isAdmin) {
@@ -53,28 +46,19 @@ const Login = () => {
             hotelName: res.data.details.hotelName,
           },
         });
-
         navigate("/");
       } else {
         dispatch({
           type: "LOGIN_FAILURE",
-          payload: {
-            message: "You are not allowed",
-          },
+          payload: { message: "You are not allowed" },
         });
       }
-    } catch (error) {
-      console.log(
-        "HOTEL ADMIN LOGIN ERROR:",
-        error.response?.data || error.message
-      );
-
+    } catch (err) {
       dispatch({
         type: "LOGIN_FAILURE",
-        payload:
-          error.response?.data || {
-            message: "Something went wrong",
-          },
+        payload: err.response?.data || {
+          message: "Invalid property credentials",
+        },
       });
     }
   };
@@ -82,66 +66,47 @@ const Login = () => {
   return (
     <div className="login">
       <div className="lContainer">
-
         <div className="loginHeader">
-          <h1>Stayvora Admin</h1>
-
-          <p>
-            Login with your property credentials
-          </p>
+          <span className="brandMark">stayvora</span>
+          <h1>Admin portal</h1>
+          <p>Sign in with your property ID or name to manage bookings and stays.</p>
         </div>
 
         <form onSubmit={handleClick}>
+          <div className="fieldGroup">
+            <label htmlFor="hotel">Property ID or Name</label>
+            <input
+              type="text"
+              placeholder="e.g. The Marigold House"
+              id="hotel"
+              value={credentials.hotel}
+              onChange={handleChange}
+              className="lInput"
+            />
+          </div>
 
-          <input
-            type="text"
-            placeholder="Property ID or Property Name"
-            id="hotel"
-            value={credentials.hotel}
-            onChange={handleChange}
-            className="lInput"
-          />
+          <div className="fieldGroup">
+            <label htmlFor="password">Property Password</label>
+            <input
+              type="password"
+              placeholder="Enter property password"
+              id="password"
+              value={credentials.password}
+              onChange={handleChange}
+              className="lInput"
+            />
+          </div>
 
-          <input
-            type="password"
-            placeholder="Property Password"
-            id="password"
-            value={credentials.password}
-            onChange={handleChange}
-            className="lInput"
-          />
+          {error && (
+            <div className="loginError">
+              {error.message || "Login failed"}
+            </div>
+          )}
 
-          <button
-            type="submit"
-            className="lButton"
-          >
-            LOGIN
+          <button type="submit" className="lButton" disabled={loading}>
+            {loading ? "Signing in..." : "Sign in to dashboard"}
           </button>
-
         </form>
-
-        {error && (
-          <span>
-            {error.message || "Login failed"}
-          </span>
-        )}
-
-        {/* <div className="createAdmin">
-          <p>
-            Don't have a property admin account?
-          </p>
-
-          <button
-            type="button"
-            className="createAdminButton"
-            onClick={() =>
-              navigate("/hotels/new")
-            }
-          >
-            CREATE NEW PROPERTY ADMIN
-          </button>
-        </div> */}
-
       </div>
     </div>
   );

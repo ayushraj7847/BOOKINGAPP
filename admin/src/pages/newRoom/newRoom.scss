@@ -1,76 +1,47 @@
-.new {
-  width: 100%;
-  display: flex;
+.sv-room-card {
+  background: #f7f5f0;
+  border: 1px solid rgba(20, 43, 43, 0.08);
+  border-radius: 20px;
+  padding: 28px;
+  max-width: 780px;
 
-  .newContainer {
-    flex: 6;
+  .sv-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
 
-    .top,
-    .bottom {
-      -webkit-box-shadow: 2px 4px 10px 1px rgba(0, 0, 0, 0.47);
-      box-shadow: 2px 4px 10px 1px rgba(201, 201, 201, 0.47);
-      padding: 10px;
-      margin: 20px;
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+
+    .sv-field {
       display: flex;
+      flex-direction: column;
+      gap: 6px;
 
-      h1 {
-        color: lightgray;
-        font-size: 20px;
+      &.full {
+        grid-column: 1 / -1;
       }
 
-      .left {
-        flex: 1;
-        text-align: center;
-
-        img {
-          width: 100px;
-          height: 100px;
-          border-radius: 50%;
-          object-fit: cover;
-        }
+      label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #142b2b;
       }
 
-      .right {
-        flex: 2;
-        padding:  0px 20px;
+      input,
+      textarea {
+        width: 100%;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(20, 43, 43, 0.12);
+        background: #ffffff;
+        font-size: 14px;
+        color: #142b2b;
+        outline: none;
 
-        form {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 30px;
-          justify-content: space-between;
-
-          .formInput {
-            width: 40%;
-
-            label {
-              display: flex;
-              align-items: center;
-              gap: 10px;
-
-              .icon {
-                cursor: pointer;
-              }
-            }
-
-            input {
-              width: 100%;
-              padding: 5px;
-              border: none;
-              border-bottom: 1px solid gray;
-            }
-          }
-
-          button {
-            width: 150px;
-            padding: 10px;
-            border: none;
-            background-color: teal;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 10px;
-          }
+        &:focus {
+          border-color: #2f6b5f;
         }
       }
     }

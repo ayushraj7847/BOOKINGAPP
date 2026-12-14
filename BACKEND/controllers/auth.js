@@ -122,3 +122,15 @@ export const login = async (req, res, next) => {
     next(err);
   }
 };
+
+
+export const logout = (req, res) => {
+  res
+    .clearCookie("access_token", {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+    })
+    .status(200)
+    .json({ success: true, message: "Logged out successfully" });
+};

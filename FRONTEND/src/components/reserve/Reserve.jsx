@@ -1,433 +1,136 @@
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import "./reserve.css";
-import { faCircleXmark } from "@fortawesome/free-solid-svg-icons";
-import useFetch from "../../hooks/useFetch";
 import { useContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { X } from "lucide-react";
+import useFetch from "../../hooks/useFetch";
 import { SearchContext } from "../context/searchContext";
-import axios from "axios";
-import { useNavigate, useLocation } from "react-router-dom";
-
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  "https://stayvora-backend.onrender.com/api";
+import { getNightsCount, getNightTimestamps, isDirectBookingType } from "../../utils/format";
 
 const Reserve = ({ setOpen, hotelId }) => {
   const [selectedRooms, setSelectedRooms] = useState([]);
-
-  const {
-    data,
-    loading,
-    error,
-  } = useFetch(`/hotels/room/${hotelId}`);
-
-  const {
-    data: hotelData,
-    loading: hotelLoading,
-    error: hotelError,
-  } = useFetch(`/hotels/find/${hotelId}`);
-
-  const {
-    city,
-    date,
-    options,
-    hasSearched,
-  } = useContext(SearchContext);
-
   const navigate = useNavigate();
-  const location = useLocation();
 
-  const fromSearch =
-    location.state?.fromSearch === true;
+  const { data, loading, error } = useFetch(`/hotels/room/${hotelId}`);
+  const { data: hotelData, loading: hotelLoading } = useFetch(`/hotels/find/${hotelId}`);
+  const { date, options } = useContext(SearchContext);
 
-  // Property type
-  const propertyType =
-    hotelData?.type
-      ?.toString()
-      .trim()
-      .toLowerCase() || "";
+  const stayDate =
+    date && date.length > 0 && date[0]?.startDate && date[0]?.endDate
+      ? date
+      : [
+          {
+            startDate: new Date(),
+            endDate: new Date(Date.now() + 86400000),
+            key: "selection",
+          },
+        ];
 
-  // Direct booking types
-  const directTypes = [
-    "apartment",
-    "apartments",
-    "flat",
-    "flats",
-    "villa",
-    "villas",
-    "resort",
-    "resorts",
-    "cottage",
-    "cottages",
-  ];
+  const nightTimestamps = getNightTimestamps(stayDate[0].startDate, stayDate[0].endDate);
+  const nights = getNightsCount(stayDate[0].startDate, stayDate[0].endDate);
+  const rooms = Array.isArray(data) ? data.filter(Boolean) : [];
+  const isDirectBooking = isDirectBookingType(hotelData?.type) || rooms.length === 0;
 
-  // If no rooms are returned, don't show room booking
-  const hasRoomData =
-    Array.isArray(data) &&
-    data.length > 0;
-
-  // Direct booking
-  const isDirectBooking =
-    directTypes.includes(propertyType) ||
-    !hasRoomData;
-
-  const getDatesInRange = (
-    startDate,
-    endDate
-  ) => {
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-
-    const list = [];
-    const current = new Date(
-      start.getTime()
-    );
-
-    while (current <= end) {
-      list.push(current.getTime());
-
-      current.setDate(
-        current.getDate() + 1
-      );
-    }
-
-    return list;
-  };
-
-  const allDates =
-    date &&
-    date.length > 0 &&
-    date[0]?.startDate &&
-    date[0]?.endDate
-      ? getDatesInRange(
-          date[0].startDate,
-          date[0].endDate
-        )
-      : [];
-
-  const bookingDates =
-    allDates.length > 0
-      ? allDates
-      : isDirectBooking
-      ? [
-          new Date(
-            new Date().setHours(
-              0,
-              0,
-              0,
-              0
-            )
-          ).getTime(),
-        ]
-      : [];
-
-  const isAvailable = (roomNumber) => {
-    const isFound =
-      roomNumber.unavailableDates.some(
-        (roomDate) =>
-          allDates.includes(
-            new Date(roomDate).getTime()
-          )
-      );
-
-    return !isFound;
-  };
+  const isAvailable = (roomNumber) =>
+    !(roomNumber.unavailableDates || []).some((d) => {
+      const normalized = new Date(d);
+      normalized.setHours(0, 0, 0, 0);
+      return nightTimestamps.includes(normalized.getTime());
+    });
 
   const handleSelect = (e) => {
-    const checked = e.target.checked;
-    const value = e.target.value;
-
-    setSelectedRooms(
-      checked
-        ? [...selectedRooms, value]
-        : selectedRooms.filter(
-            (item) => item !== value
-          )
+    const { checked, value } = e.target;
+    setSelectedRooms((prev) =>
+      checked ? [...prev, value] : prev.filter((item) => item !== value)
     );
   };
 
-  const handleClick = async () => {
-    // Existing hotel flow
-    if (!isDirectBooking && !fromSearch) {
-      alert(
-        "Please fill your booking details first. Redirecting to home page..."
-      );
+  const handleProceed = () => {
+    if (!isDirectBooking && selectedRooms.length === 0) return;
+    const selectedRoomObjects = [];
+    rooms.forEach((room) => {
+      (room.roomNumbers || []).forEach((rn) => {
+        if (selectedRooms.includes(rn._id)) {
+          selectedRoomObjects.push({
+            roomId: room._id,
+            roomNumberId: rn._id,
+            title: room.title,
+            roomNumber: rn.number,
+            price: Number(room.price || hotelData?.cheapestPrice || 0),
+          });
+        }
+      });
+    });
 
-      setOpen(false);
-      navigate("/");
-
-      return;
-    }
-
-    // Existing hotel search validation
-    if (
-      !isDirectBooking &&
-      (
-        !hasSearched ||
-        !city ||
-        !city.trim() ||
-        !date ||
-        date.length === 0 ||
-        !date[0]?.startDate ||
-        !date[0]?.endDate ||
-        !options ||
-        !options.adult ||
-        !options.room
-      )
-    ) {
-      alert(
-        "Please fill your booking details first. Redirecting to home page..."
-      );
-
-      setOpen(false);
-      navigate("/");
-
-      return;
-    }
-
-    // Validate dates
-    if (allDates.length > 0) {
-      const startDate = new Date(
-        date[0].startDate
-      );
-
-      const endDate = new Date(
-        date[0].endDate
-      );
-
-      if (
-        isNaN(startDate.getTime()) ||
-        isNaN(endDate.getTime())
-      ) {
-        alert(
-          "Please select valid booking dates first."
-        );
-
-        setOpen(false);
-        navigate("/");
-
-        return;
-      }
-
-      if (endDate < startDate) {
-        alert(
-          "Check-out date must be after check-in date."
-        );
-
-        setOpen(false);
-        navigate("/");
-
-        return;
-      }
-    }
-
-    // Room check only for properties with rooms
-    if (
-      !isDirectBooking &&
-      selectedRooms.length === 0
-    ) {
-      alert(
-        "Please select at least one room!"
-      );
-
-      return;
-    }
-
-    if (bookingDates.length === 0) {
-      alert(
-        "Please select your booking dates!"
-      );
-
-      return;
-    }
-
-    try {
-      // Update room availability only for room-based hotel
-      if (!isDirectBooking) {
-        await Promise.all(
-          selectedRooms.map((roomId) => {
-            return axios.put(
-              `${API_URL}/rooms/availability/${roomId}`,
-              {
-                dates: bookingDates,
-              },
-              {
-                withCredentials: true,
-              }
-            );
-          })
-        );
-      }
-
-      // Create booking
-      const bookingResponse =
-        await axios.post(
-          `${API_URL}/bookings`,
-          {
-            hotelId: hotelId,
-            selectedRooms: isDirectBooking
-              ? []
-              : selectedRooms,
-            dates: bookingDates,
-          },
-          {
-            withCredentials: true,
-          }
-        );
-
-      console.log(
-        "BOOKING CREATED:",
-        bookingResponse.data
-      );
-
-      alert("Booking successful!");
-
-      setOpen(false);
-      navigate("/");
-    } catch (error) {
-      console.log(
-        "BOOKING ERROR:",
-        error.response?.data ||
-          error.message
-      );
-
-      if (
-        error.response?.status === 401
-      ) {
-        alert(
-          "Please login before booking!"
-        );
-      } else {
-        alert(
-          error.response?.data?.message ||
-            "Booking failed!"
-        );
-      }
-    }
+    setOpen(false);
+    navigate(`/checkout/${hotelId}`, {
+      state: {
+        hotel: hotelData,
+        stayDate,
+        guests: options,
+        nights,
+        nightTimestamps,
+        isDirectBooking,
+        selectedRooms,
+        selectedRoomObjects,
+      },
+    });
   };
-
-  if (
-    loading ||
-    hotelLoading
-  ) {
-    return <h2>Loading...</h2>;
-  }
-
-  if (
-    error ||
-    hotelError
-  ) {
-    return (
-      <h2>
-        Something went wrong!
-      </h2>
-    );
-  }
 
   return (
-    <div className="reserve">
-      <div className="rContainer">
-
-        <FontAwesomeIcon
-          icon={faCircleXmark}
-          className="rClose"
+    <div className="fixed inset-0 z-50 bg-forest/50 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="relative bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-float border border-black/[0.08] space-y-5 max-h-[90vh] overflow-y-auto">
+        <button
+          type="button"
           onClick={() => setOpen(false)}
-        />
+          className="absolute top-5 right-5 p-2 rounded-full hover:bg-cream text-forest"
+          aria-label="Close modal"
+        >
+          <X className="w-5 h-5" />
+        </button>
 
-        <span>
-          {isDirectBooking
-            ? "Book this property"
-            : "Select your rooms"}
-        </span>
+        <h2 className="text-xl font-bold text-forest">
+          {isDirectBooking ? "Confirm property stay" : "Select your rooms"}
+        </h2>
 
-        {/* Room section only when rooms exist */}
-        {!isDirectBooking &&
-          data.map((item) => (
-            <div
-              className="rItem"
-              key={item._id}
-            >
-              <div className="rItemInfo">
+        {(loading || hotelLoading) && <p className="text-sm text-forest/65">Loading rooms...</p>}
+        {error && <p className="text-sm text-red-600">Unable to load rooms.</p>}
 
-                <div className="rTitle">
-                  {item.title}
+        {!loading && !hotelLoading && !isDirectBooking && (
+          <div className="space-y-4">
+            {rooms.map((item) => (
+              <div key={item._id} className="rounded-2xl bg-cream p-4 space-y-3">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <h3 className="text-sm font-semibold text-forest">{item.title}</h3>
+                    <p className="text-xs text-forest/65">{item.desc}</p>
+                  </div>
+                  <span className="text-sm font-bold text-forest">₹{item.price}</span>
                 </div>
-
-                <div className="rDesc">
-                  {item.desc}
-                </div>
-
-                <div className="rMax">
-                  Max People:{" "}
-                  <b>
-                    {item.maxPeople}
-                  </b>
-                </div>
-
-                <div className="rPrice">
-                  ₹{item.price}
-                </div>
-
-              </div>
-
-              <div className="rSelectRooms">
-
-                {item.roomNumbers.map(
-                  (roomNumber) => (
-                    <div
-                      className="room"
-                      key={roomNumber._id}
-                    >
-                      <label>
-                        {roomNumber.number}
-                      </label>
-
+                <div className="flex flex-wrap gap-2">
+                  {(item.roomNumbers || []).map((rn) => (
+                    <label key={rn._id} className="inline-flex items-center gap-1.5 text-xs font-medium">
                       <input
                         type="checkbox"
-                        value={
-                          roomNumber._id
-                        }
-                        onChange={
-                          handleSelect
-                        }
-                        disabled={
-                          !isAvailable(
-                            roomNumber
-                          )
-                        }
+                        value={rn._id}
+                        disabled={!isAvailable(rn)}
+                        onChange={handleSelect}
+                        className="accent-evergreen"
                       />
-                    </div>
-                  )
-                )}
-
+                      <span>Room {rn.number}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
-
-        {/* Direct booking */}
-        {isDirectBooking && (
-          <div className="directBookingInfo">
-            <h3>
-              {hotelData?.name}
-            </h3>
-
-            <p>
-              This property does not require
-              room selection.
-            </p>
-
-            <p>
-              Click Reserve Now to book directly.
-            </p>
+            ))}
           </div>
         )}
 
         <button
-          className="rButton"
-          onClick={handleClick}
+          type="button"
+          onClick={handleProceed}
+          className="w-full rounded-xl bg-evergreen hover:bg-evergreen-dark text-white font-semibold text-sm py-3.5 transition-colors"
         >
-          Reserve Now!
+          Continue to checkout
         </button>
-
       </div>
     </div>
   );

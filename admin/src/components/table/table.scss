@@ -1,28 +1,84 @@
-.table {
-  .cellWrapper {
-    display: flex;
+.sv-table-card {
+  background: #ffffff;
+  border: 1px solid rgba(20, 43, 43, 0.08);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(20, 43, 43, 0.04);
+}
+
+.sv-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.sv-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  thead tr {
+    background: #f7f5f0;
+    border-bottom: 1px solid rgba(20, 43, 43, 0.08);
+  }
+
+  th {
+    padding: 14px 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: rgba(20, 43, 43, 0.65);
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 16px 20px;
+    font-size: 14px;
+    color: rgba(20, 43, 43, 0.85);
+    border-bottom: 1px solid rgba(20, 43, 43, 0.06);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: rgba(247, 245, 240, 0.45);
+  }
+
+  .guest-cell {
+    font-weight: 600;
+    color: #142b2b;
+  }
+
+  .amount-cell {
+    font-weight: 600;
+    color: #142b2b;
+  }
+
+  .sv-status {
+    display: inline-flex;
     align-items: center;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
 
-    .image {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      margin-right: 10px;
-      object-fit: cover;
+    &.confirmed {
+      background: #eaf2ee;
+      color: #2f6b5f;
+    }
+
+    &.pending {
+      background: #fdf6e9;
+      color: #9a6b20;
     }
   }
+}
 
-  .status {
-    padding: 5px;
-    border-radius: 5px;
-
-    &.Approved {
-      color: green;
-      background-color: rgba(0, 128, 0, 0.151);
-    }
-    &.Pending {
-      color: goldenrod;
-      background-color: rgba(189, 189, 3, 0.103);
-    }
-  }
+.sv-table-empty {
+  padding: 28px 20px;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(20, 43, 43, 0.6);
 }

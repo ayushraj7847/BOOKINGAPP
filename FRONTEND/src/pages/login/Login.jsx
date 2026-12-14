@@ -1,225 +1,159 @@
 import { useContext, useState } from "react";
-import { AuthContext } from "../../components/context/AuthContext.jsx";
-import "./login.css";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import Navbar from "../../components/navbar/Navbar";
+import Footer from "../../components/footer/Footer";
+import { FormField } from "../../components/formFields/FormFields";
+import { AuthContext } from "../../components/context/AuthContext.jsx";
+import { useToast } from "../../components/context/ToastContext.jsx";
+import { API_URL } from "../../utils/api";
 
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  "https://stayvora-backend.onrender.com/api";
-  
 const Login = () => {
-  const [credentials, setCredential] = useState({
-    username: undefined,
-    password: undefined,
+  const [credentials, setCredentials] = useState({
+    username: "",
+    password: "",
   });
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const { loading, error, dispatch } = useContext(AuthContext);
+  const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const redirectTo = location.state?.redirectTo || "/";
+  const checkoutState = location.state?.checkoutState;
 
   const handleChange = (e) => {
-    setCredential((prev) => ({
-      ...prev,
-      [e.target.id]: e.target.value,
-    }));
+    const { id, value } = e.target;
+    setCredentials((prev) => ({ ...prev, [id]: value }));
+    if (fieldErrors[id]) {
+      setFieldErrors((prev) => ({ ...prev, [id]: "" }));
+    }
   };
 
-  const handleClick = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const nextErrors = {};
+    if (!credentials.username.trim()) {
+      nextErrors.username = "Username is required.";
+    }
+    if (!credentials.password) {
+      nextErrors.password = "Password is required.";
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      return;
+    }
 
     dispatch({ type: "LOGIN_START" });
 
     try {
       const res = await axios.post(
         `${API_URL}/auth/login`,
-        credentials,
         {
-          withCredentials: true,
-        }
+          username: credentials.username.trim(),
+          password: credentials.password,
+        },
+        { withCredentials: true }
       );
-
-      console.log("LOGIN RESPONSE:", res.data);
 
       dispatch({
         type: "LOGIN_SUCCESS",
-        payload: res.data.details,
-      });
-
-      navigate("/");
-    } catch (error) {
-      console.log(
-        "LOGIN ERROR:",
-        error.response?.data || error.message
-      );
-
-      dispatch({
-        type: "LOGIN_FAILURE",
-        payload: error.response?.data || {
-          message: "Something went wrong",
+        payload: {
+          ...res.data.details,
+          isAdmin: res.data.isAdmin,
         },
       });
+
+      showToast(`Welcome back, ${res.data.details?.username || "traveler"}!`);
+      navigate(redirectTo, {
+        state: checkoutState ? checkoutState : undefined,
+      });
+    } catch (err) {
+      const errPayload = err.response?.data || {
+        message: "Invalid username or password",
+      };
+      dispatch({
+        type: "LOGIN_FAILURE",
+        payload: errPayload,
+      });
+      showToast(errPayload.message || "Sign in failed", "error");
     }
   };
 
   return (
-    <div className="login">
-      {/* LEFT STAYVORA SECTION */}
+    <div className="min-h-screen flex flex-col bg-white text-forest">
+      <Navbar />
 
-      {/* <div className="loginBrand">
-        <div className="brandOverlay">
-          <div className="brandLogo">
-            ✧ Stayvora.com ✧
-          </div>
-
-          <div className="brandLine"></div>
-
-          <h1>
-            A life full of exceptional
-            <br />
-            <span>stays, begins here.</span>
-          </h1>
-
-          <p className="brandTagline">
-            EXPLORE&nbsp;&nbsp; • &nbsp;&nbsp;BOOK&nbsp;&nbsp; • &nbsp;&nbsp;EXPERIENCE
-          </p>
-
-          <div className="brandFeatures">
-            <div className="brandFeature">
-              <div className="featureIcon">🛏</div>
-              <span>
-                Premium
-                <br />
-                Stays
-              </span>
-            </div>
-
-            <div className="brandFeature">
-              <div className="featureIcon">♢</div>
-              <span>
-                Trusted
-                <br />
-                Bookings
-              </span>
-            </div>
-
-            <div className="brandFeature">
-              <div className="featureIcon">♡</div>
-              <span>
-                Memorable
-                <br />
-                Experiences
-              </span>
-            </div>
-          </div>
-        </div>
-      </div> */}
-
-      {/* RIGHT LOGIN SECTION */}
-
-      <div className="loginSection">
-        <div className="lContainer">
-          <div className="loginTitle">
-            <h1>
-              <span>Welcome</span> Back
+      <main className="flex-1 flex items-center justify-center px-4 py-12 sm:py-16">
+        <div className="max-w-md w-full bg-cream rounded-3xl p-8 sm:p-10 border border-black/[0.06] shadow-card space-y-6">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-widest text-evergreen">
+              Stayvora Account
+            </span>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-forest">
+              Welcome back
             </h1>
-
-            <p>Sign in to continue your journey</p>
+            <p className="mt-1 text-sm text-forest/65">
+              Sign in to manage your stays and bookings.
+            </p>
           </div>
 
-          <form onSubmit={handleClick}>
-            {/* Username */}
-            <input
-              type="text"
-              placeholder="Username"
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <FormField
               id="username"
+              label="Username"
+              placeholder="Enter your username"
+              value={credentials.username}
               onChange={handleChange}
-              className="lInput"
+              error={fieldErrors.username}
+              required
               autoComplete="username"
             />
 
-            {/* Password */}
-            <input
-              type="password"
-              placeholder="Password"
+            <FormField
               id="password"
+              label="Password"
+              type="password"
+              placeholder="Enter your password"
+              value={credentials.password}
               onChange={handleChange}
-              className="lInput"
+              error={fieldErrors.password}
+              required
               autoComplete="current-password"
             />
 
-            {/* Login Options */}
-            <div className="loginOptions">
-              <label>
-                <input type="checkbox" />
-                <span>Remember me</span>
-              </label>
+            {error?.message && (
+              <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
+                {error.message}
+              </div>
+            )}
 
-              <span className="forgotPassword">
-                Forgot password?
-              </span>
-            </div>
-
-            {/* Login Button */}
             <button
               type="submit"
-              className="lButton"
               disabled={loading}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-evergreen hover:bg-evergreen-dark text-white font-semibold text-sm py-3.5 transition-colors disabled:opacity-60"
             >
-              {loading ? "LOGGING IN..." : "LOGIN  →"}
+              <span>{loading ? "Signing in..." : "Sign in"}</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
-
-            {/* Error */}
-            {error && (
-              <span className="loginError">
-                {error.message}
-              </span>
-            )}
           </form>
 
-          {/* SOCIAL LOGIN */}
-
-          <div className="divider">
-            <span></span>
-            <p>or continue with</p>
-            <span></span>
-          </div>
-
-          {/* Google */}
-          <button
-            type="button"
-            className="socialButton"
-          >
-            <span className="googleIcon">G</span>
-            Continue with Google
-          </button>
-
-          {/* Apple */}
-          <button
-            type="button"
-            className="socialButton"
-          >
-            <span className="appleIcon"></span>
-            Continue with Apple
-          </button>
-
-          {/* Register */}
-          <div className="registerText">
-            <span>New here?</span>
-
-            <Link to="/register">
+          <div className="pt-4 border-t border-black/[0.08] text-center text-sm text-forest/70">
+            New to Stayvora?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-evergreen hover:text-evergreen-dark"
+            >
               Create an account
             </Link>
           </div>
         </div>
-      </div>
+      </main>
 
-      {/* BOTTOM QUOTE */}
-
-      <div className="loginQuote">
-        “Good Stays
-        <br />
-        Create Great Stories.”
-      </div>
+      <Footer />
     </div>
   );
 };

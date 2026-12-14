@@ -1,86 +1,50 @@
 import "./navbar.scss";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
-import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
-import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import FullscreenExitOutlinedIcon from "@mui/icons-material/FullscreenExitOutlined";
-import NotificationsNoneOutlinedIcon from "@mui/icons-material/NotificationsNoneOutlined";
-import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
-import ListOutlinedIcon from "@mui/icons-material/ListOutlined";
-import { DarkModeContext } from "../../context/darkModeContext";
+import MenuIcon from "@mui/icons-material/Menu";
+import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 import { useContext } from "react";
+import { Link } from "react-router-dom";
+import { AuthContext } from "../../context/AuthContext";
 
-const Navbar = () => {
-  const { dispatch } = useContext(DarkModeContext);
-
-  const avatar =
-    "https://images.pexels.com/photos/941693/pexels-photo-941693.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=500";
+const Navbar = ({ onMenuClick }) => {
+  const { user } = useContext(AuthContext);
 
   return (
-    <div className="navbar">
+    <header className="navbar">
       <div className="wrapper">
-
-        {/* Search */}
-        <div className="search">
-          <input
-            type="text"
-            placeholder="Search..."
-          />
-          <SearchOutlinedIcon />
+        <div className="nav-left">
+          {onMenuClick && (
+            <button
+              type="button"
+              className="menu-trigger"
+              onClick={onMenuClick}
+              aria-label="Open navigation menu"
+            >
+              <MenuIcon />
+            </button>
+          )}
+          <span className="nav-brand-mobile">stayvora</span>
         </div>
 
-        {/* Navbar items */}
-        <div className="items">
-
-          {/* Language */}
-          <div className="item">
-            <LanguageOutlinedIcon className="icon" />
-            English
-          </div>
-
-          {/* Dark mode */}
-          <div className="item">
-            <DarkModeOutlinedIcon
-              className="icon"
-              onClick={() =>
-                dispatch({ type: "TOGGLE" })
-              }
-            />
-          </div>
-
-          {/* Fullscreen */}
-          <div className="item">
-            <FullscreenExitOutlinedIcon className="icon" />
-          </div>
-
-          {/* Notifications */}
-          <div className="item">
-            <NotificationsNoneOutlinedIcon className="icon" />
-            <div className="counter">1</div>
-          </div>
-
-          {/* Messages */}
-          <div className="item">
-            <ChatBubbleOutlineOutlinedIcon className="icon" />
-            <div className="counter">2</div>
-          </div>
-
-          {/* List */}
-          <div className="item">
-            <ListOutlinedIcon className="icon" />
-          </div>
-
-          {/* Admin avatar */}
-          <div className="item">
-            <img
-              src={avatar}
-              alt="Admin"
-              className="avatar"
-            />
-          </div>
-
-        </div>
+        <nav className="nav-links">
+          <Link to="/" className="nav-link">
+            Overview
+          </Link>
+          <Link to="/hotels" className="nav-link">
+            Properties
+          </Link>
+          <Link to="/bookings" className="nav-link">
+            Bookings
+          </Link>
+          <Link to="/users" className="nav-link">
+            Guests
+          </Link>
+          <Link to="/profile" className="profile-chip">
+            <AccountCircleOutlinedIcon fontSize="small" />
+            <span>{user?.hotelName || "Admin"}</span>
+          </Link>
+        </nav>
       </div>
-    </div>
+    </header>
   );
 };
 

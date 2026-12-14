@@ -1,77 +1,112 @@
 .datatable {
-  height: 600px;
-  padding: 20px;
-  
-  .datatableTitle{
+  .datatableTitle {
     width: 100%;
-    font-size: 24px;
-    color: gray;
-    margin-bottom: 10px;
+    margin-bottom: 20px;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
 
-    .link{
-      text-decoration: none;
-      color: green;
-      font-size: 16px;
-      font-weight: 400;
-      border: 1px solid green;
-      padding: 5px;
-      border-radius: 5px;
-      cursor: pointer;
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      color: #142b2b;
+      text-transform: capitalize;
+    }
+
+    p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: rgba(20, 43, 43, 0.65);
+    }
+  }
+
+  .datagrid-wrap {
+    background: #ffffff;
+    border: 1px solid rgba(20, 43, 43, 0.08);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(20, 43, 43, 0.04);
+  }
+
+  .datagrid {
+    border: none !important;
+    font-family: "Inter", sans-serif !important;
+    color: #142b2b !important;
+
+    .MuiDataGrid-columnHeaders {
+      background-color: #f7f5f0;
+      border-bottom: 1px solid rgba(20, 43, 43, 0.08);
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(20, 43, 43, 0.72);
+    }
+
+    .MuiDataGrid-cell {
+      border-bottom: 1px solid rgba(20, 43, 43, 0.05);
+      font-size: 13px;
     }
   }
 
   .cellWithImg {
     display: flex;
     align-items: center;
+    gap: 12px;
 
     .cellImg {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       object-fit: cover;
-      margin-right: 20px;
+      background: #f7f5f0;
+      font-size: 10px;
     }
   }
 
-  .cellWithStatus {
-    padding: 5px;
-    border-radius: 5px;
+  .status {
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
 
-    &.active {
-      background-color: rgba(0, 128, 0, 0.05);
-      color: green;
+    &.confirmed {
+      background: #eaf2ee;
+      color: #2f6b5f;
     }
+
+    &.cancelled,
     &.pending {
-      background-color: rgba(255, 217, 0, 0.05);
-      color: goldenrod;
-    }
-    &.passive {
-      background-color: rgba(255, 0, 0, 0.05);
-      color: crimson;
+      background: #fdf6e9;
+      color: #9a6b20;
     }
   }
 
   .cellAction {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 10px;
 
     .viewButton {
-      padding: 2px 5px;
-      border-radius: 5px;
-      color: darkblue;
-      border: 1px dotted rgba(0, 0, 139, 0.596);
+      padding: 5px 12px;
+      border-radius: 8px;
+      color: #2f6b5f;
+      background: #eaf2ee;
+      border: 1px solid #d4e4dc;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
-    
+
     .deleteButton {
-      padding: 2px 5px;
-      border-radius: 5px;
-      color: crimson;
-      border: 1px dotted rgba(220, 20, 60, 0.6);
+      padding: 5px 12px;
+      border-radius: 8px;
+      color: #b42318;
+      background: #fef3f2;
+      border: 1px solid rgba(180, 35, 24, 0.2);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
     }
   }

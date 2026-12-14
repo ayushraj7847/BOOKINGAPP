@@ -1,183 +1,124 @@
 import "./single.scss";
+import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import axios from "axios";
 import Sidebar from "../../components/sidebar/Sidebar";
 import Navbar from "../../components/navbar/Navbar";
 import Chart from "../../components/chart/Chart";
-import List from "../../components/table/Table";
-import { useLocation } from "react-router-dom";
+import Table from "../../components/table/Table";
 import useFetch from "../../context/hooks/useFetch";
+
+const API_URL =
+  process.env.REACT_APP_API_URL ||
+  "https://stayvora-backend.onrender.com/api";
 
 const Single = () => {
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [bookings, setBookings] = useState([]);
 
-  // Get ID from URL
   const id = location.pathname.split("/")[2];
-
-  // Get current page
   const path = location.pathname.split("/")[1];
+  const apiPath =
+    path === "users"
+      ? `user/${id}`
+      : path === "hotels"
+      ? `hotels/find/${id}`
+      : `${path}/${id}`;
 
-  // API route mapping
-  const apiPath = path === "users" ? "user" : path;
+  const { data, loading, error } = useFetch(`/${apiPath}`);
+  const item = Array.isArray(data) ? data[0] : data;
 
-  const {
-    data,
-    loading,
-    error,
-  } = useFetch(`/${apiPath}/${id}`);
-
-  const user = Array.isArray(data) ? data[0] : data;
-
-  if (loading) {
-    return (
-      <div className="single">
-        <Sidebar />
-
-        <div className="singleContainer">
-          <Navbar />
-
-          <div
-            style={{
-              padding: "40px",
-              fontSize: "20px",
-            }}
-          >
-            Loading...
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="single">
-        <Sidebar />
-
-        <div className="singleContainer">
-          <Navbar />
-
-          <div
-            style={{
-              padding: "40px",
-              fontSize: "20px",
-            }}
-          >
-            Error loading data.
-          </div>
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    axios
+      .get(`${API_URL}/bookings`, { withCredentials: true })
+      .then((res) => setBookings(Array.isArray(res.data) ? res.data : []))
+      .catch(() => setBookings([]));
+  }, []);
 
   return (
-    <div className="single">
-      <Sidebar />
+    <div className="admin-shell">
+      <Sidebar
+        mobileOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
 
-      <div className="singleContainer">
-        <Navbar />
+      <div className="admin-main">
+        <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
 
-        <div className="top">
+        <div className="admin-content">
+          {loading && <p>Loading details...</p>}
+          {error && <p>Unable to load record details.</p>}
 
-          {/* User information */}
-          <div className="left">
-            <div className="editButton">
-              Edit
-            </div>
-
-            <h1 className="title">
-              Information
-            </h1>
-
-            <div className="item">
-
-              <img
-                src={
-                  user?.img ||
-                  "https://icon-library.com/images/no-image-icon/no-image-icon-0.jpg"
-                }
-                alt=""
-                className="itemImg"
-              />
-
-              <div className="details">
-
-                <h1 className="itemTitle">
-                  {user?.username ||
-                    user?.name ||
-                    "N/A"}
-                </h1>
-
-                <div className="detailItem">
-                  <span className="itemKey">
-                    Email:
-                  </span>
-
-                  <span className="itemValue">
-                    {user?.email || "N/A"}
-                  </span>
+          {!loading && !error && (
+            <>
+              <div className="single-grid">
+                <div className="single-card">
+                  <h2 className="card-title">Information</h2>
+                  <div className="item">
+                    <img
+                      src={
+                        item?.photos?.[0] ||
+                        item?.img ||
+                        "https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=600"
+                      }
+                      alt={item?.username || item?.name || item?.title || "Record"}
+                      className="itemImg"
+                    />
+                    <div className="details">
+                      <h3 className="itemTitle">
+                        {item?.username || item?.name || item?.title || "N/A"}
+                      </h3>
+                      {item?.email && (
+                        <div className="detailItem">
+                          <span className="itemKey">Email:</span>
+                          <span className="itemValue">{item.email}</span>
+                        </div>
+                      )}
+                      {item?.city && (
+                        <div className="detailItem">
+                          <span className="itemKey">City:</span>
+                          <span className="itemValue">{item.city}</span>
+                        </div>
+                      )}
+                      {item?.address && (
+                        <div className="detailItem">
+                          <span className="itemKey">Address:</span>
+                          <span className="itemValue">{item.address}</span>
+                        </div>
+                      )}
+                      {item?.country && (
+                        <div className="detailItem">
+                          <span className="itemKey">Country:</span>
+                          <span className="itemValue">{item.country}</span>
+                        </div>
+                      )}
+                      {item?.price !== undefined && (
+                        <div className="detailItem">
+                          <span className="itemKey">Price:</span>
+                          <span className="itemValue">
+                            ₹{Number(item.price).toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      )}
+                      <div className="detailItem">
+                        <span className="itemKey">ID:</span>
+                        <span className="itemValue">{item?._id || id}</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="detailItem">
-                  <span className="itemKey">
-                    Phone:
-                  </span>
-
-                  <span className="itemValue">
-                    {user?.phone || "N/A"}
-                  </span>
-                </div>
-
-                <div className="detailItem">
-                  <span className="itemKey">
-                    Address:
-                  </span>
-
-                  <span className="itemValue">
-                    {user?.address || "N/A"}
-                  </span>
-                </div>
-
-                <div className="detailItem">
-                  <span className="itemKey">
-                    Country:
-                  </span>
-
-                  <span className="itemValue">
-                    {user?.country || "India"}
-                  </span>
-                </div>
-
-                <div className="detailItem">
-                  <span className="itemKey">
-                    User ID:
-                  </span>
-
-                  <span className="itemValue">
-                    {user?._id || id}
-                  </span>
-                </div>
-
+                <Chart aspect={2.4 / 1} bookings={bookings} />
               </div>
-            </div>
-          </div>
 
-          {/* Chart */}
-          <div className="right">
-            <Chart aspect={3 / 1} />
-          </div>
-
+              <div className="single-bottom">
+                <h2 className="section-title">Recent bookings</h2>
+                <Table bookings={bookings} />
+              </div>
+            </>
+          )}
         </div>
-
-        {/* Latest transactions */}
-        <div className="bottom">
-
-          <h1 className="title">
-            Last Transactions
-          </h1>
-
-          <List />
-
-        </div>
-
       </div>
     </div>
   );

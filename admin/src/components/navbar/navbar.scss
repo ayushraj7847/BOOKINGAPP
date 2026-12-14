@@ -1,69 +1,96 @@
 .navbar {
-  height: 50px;
-  border-bottom: 0.5px solid rgb(231, 228, 228);
+  height: 64px;
+  border-bottom: 1px solid rgba(20, 43, 43, 0.08);
   display: flex;
   align-items: center;
-  font-size: 14px;
-  color: #555;
+  background-color: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 30;
 
   .wrapper {
     width: 100%;
-    padding: 20px;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 32px;
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    .search {
+    @media (max-width: 768px) {
+      padding: 0 16px;
+    }
+
+    .nav-left {
       display: flex;
       align-items: center;
-      border: 0.5px solid lightgray;
-      padding: 3px;
+      gap: 12px;
 
-      input {
-        border: none;
-        outline: none;
-        background: transparent;
+      .menu-trigger {
+        display: none;
+        background: #f7f5f0;
+        border: 1px solid rgba(20, 43, 43, 0.08);
+        border-radius: 10px;
+        padding: 6px;
+        color: #142b2b;
+        cursor: pointer;
 
-        &::placeholder {
-          font-size: 12px;
+        @media (max-width: 960px) {
+          display: inline-flex;
+        }
+      }
+
+      .nav-brand-mobile {
+        display: none;
+        font-size: 18px;
+        font-weight: 700;
+        color: #142b2b;
+
+        @media (max-width: 960px) {
+          display: inline;
         }
       }
     }
 
-    .items {
+    .nav-links {
       display: flex;
       align-items: center;
+      gap: 24px;
+      margin-left: auto;
 
-      .item {
-        display: flex;
+      .nav-link {
+        font-size: 13px;
+        font-weight: 500;
+        color: rgba(20, 43, 43, 0.72);
+        text-decoration: none;
+        transition: color 0.15s ease;
+
+        &:hover {
+          color: #142b2b;
+        }
+
+        @media (max-width: 640px) {
+          display: none;
+        }
+      }
+
+      .profile-chip {
+        display: inline-flex;
         align-items: center;
-        margin-right: 20px;
-        position: relative;
+        gap: 8px;
+        background: #eaf2ee;
+        color: #2f6b5f;
+        text-decoration: none;
+        padding: 7px 14px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 600;
+        max-width: 200px;
 
-        .icon {
-          font-size: 20px;
-        }
-
-        .avatar {
-          width: 30px;
-          height: 30px;
-          border-radius: 50%;
-        }
-
-        .counter {
-          width: 15px;
-          height: 15px;
-          background-color: red;
-          border-radius: 50%;
-          color: white;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 10px;
-          font-weight: bold;
-          position: absolute;
-          top: -5px;
-          right: -5px;
+        span {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
       }
     }

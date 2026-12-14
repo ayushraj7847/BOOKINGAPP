@@ -3,7 +3,6 @@ import Sidebar from "../../components/sidebar/Sidebar";
 import Navbar from "../../components/navbar/Navbar";
 import { useState, useEffect } from "react";
 import { roomInputs } from "../../formSource";
-
 import axios from "axios";
 
 const API_URL =
@@ -15,42 +14,24 @@ const NewRoom = () => {
   const [hotelId, setHotelId] = useState("");
   const [hotelName, setHotelName] = useState("");
   const [rooms, setRooms] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Get logged-in property
   useEffect(() => {
     const getLoggedInProperty = async () => {
       try {
-        const user = JSON.parse(
-          localStorage.getItem("user")
-        );
-
-        if (!user?.hotelId) {
-          alert(
-            "Hotel information not found. Please login again!"
-          );
-          return;
-        }
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (!user?.hotelId) return;
 
         setHotelId(user.hotelId);
-
-        // Get current property details
-        const res = await axios.get(
-          `${API_URL}/hotels/admin/profile`,
-          {
-            withCredentials: true,
-          }
-        );
-
+        const res = await axios.get(`${API_URL}/hotels/admin/profile`, {
+          withCredentials: true,
+        });
         setHotelName(res.data?.name || "");
       } catch (error) {
         console.log(
           "PROPERTY FETCH ERROR:",
           error.response?.data || error.message
-        );
-
-        alert(
-          error.response?.data?.message ||
-            "Unable to load property!"
         );
       }
     };
@@ -68,161 +49,96 @@ const NewRoom = () => {
   const handleClick = async (e) => {
     e.preventDefault();
 
-    console.log("SEND BUTTON CLICKED");
-    console.log(
-      "LOGGED-IN HOTEL ID:",
-      hotelId
-    );
-
     try {
-      // Convert room numbers into array
+      setSubmitting(true);
       const roomNumbers = rooms
         .split(",")
-        .map((room) => ({
-          number: Number(room.trim()),
-        }))
-        .filter(
-          (room) => !isNaN(room.number)
-        );
-
-      console.log("ROOM INFO:", info);
-      console.log(
-        "ROOM NUMBERS:",
-        roomNumbers
-      );
-      console.log(
-        "HOTEL ID:",
-        hotelId
-      );
+        .map((room) => ({ number: Number(room.trim()) }))
+        .filter((room) => !isNaN(room.number) && room.number > 0);
 
       if (!hotelId) {
-        alert(
-          "Hotel information not found. Please login again!"
-        );
+        alert("Hotel information not found. Please login again!");
         return;
       }
 
       if (roomNumbers.length === 0) {
-        alert(
-          "Please enter at least one room number!"
-        );
+        alert("Please enter at least one valid room number!");
         return;
       }
 
-      // Create room for logged-in property
-      const res = await axios.post(
+      await axios.post(
         `${API_URL}/rooms/${hotelId}`,
-        {
-          ...info,
-          roomNumbers,
-        },
-        {
-          withCredentials: true,
-        }
+        { ...info, roomNumbers },
+        { withCredentials: true }
       );
 
-      console.log(
-        "ROOM CREATE RESPONSE:",
-        res.data
-      );
-
-      console.log(
-        "ROOM HAS BEEN CREATED"
-      );
-
-      alert(
-        "Room has been created successfully!"
-      );
+      alert("Room has been created successfully!");
+      setRooms("");
     } catch (error) {
-      console.log(
-        "ROOM CREATE ERROR:",
-        error.response?.data ||
-          error.message
-      );
-
-      console.log(
-        "ERROR STATUS:",
-        error.response?.status
-      );
-
-      alert(
-        error.response?.data?.message ||
-          "Room creation failed!"
-      );
+      alert(error.response?.data?.message || "Room creation failed!");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="new">
-      <Sidebar />
+    <div className="admin-shell">
+      <Sidebar
+        mobileOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
 
-      <div className="newContainer">
-        <Navbar />
+      <div className="admin-main">
+        <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
 
-        <div className="top">
-          <h1>Add New Rooms</h1>
-        </div>
+        <div className="admin-content">
+          <div className="admin-page-header">
+            <div>
+              <h1>Add new rooms</h1>
+              <p>Configure room categories and room numbers for your property.</p>
+            </div>
+          </div>
 
-        <div className="bottom">
-          <div className="right">
-            <form onSubmit={handleClick}>
-
-              {/* Room information */}
+          <div className="sv-room-card">
+            <form onSubmit={handleClick} className="sv-form-grid">
               {roomInputs.map((input) => (
-                <div
-                  className="formInput"
-                  key={input.id}
-                >
-                  <label>
-                    {input.label}
-                  </label>
-
+                <div className="sv-field" key={input.id}>
+                  <label htmlFor={input.id}>{input.label}</label>
                   <input
                     id={input.id}
                     type={input.type}
-                    placeholder={
-                      input.placeholder
-                    }
+                    placeholder={input.placeholder}
                     onChange={handleChange}
                   />
                 </div>
               ))}
 
-              {/* Room numbers */}
-              <div className="formInput">
-                <label>Rooms</label>
-
-                <textarea
-                  value={rooms}
-                  onChange={(e) =>
-                    setRooms(
-                      e.target.value
-                    )
-                  }
-                  placeholder="Give comma between room numbers."
-                />
-              </div>
-
-              {/* Logged-in property */}
-              <div className="formInput">
-                <label>
-                  Your Property
-                </label>
-
+              <div className="sv-field">
+                <label htmlFor="propertyName">Your property</label>
                 <input
+                  id="propertyName"
                   type="text"
-                  value={
-                    hotelName ||
-                    "Loading..."
-                  }
+                  value={hotelName || "Loading..."}
                   readOnly
                 />
               </div>
 
-              <button type="submit">
-                Send
-              </button>
+              <div className="sv-field full">
+                <label htmlFor="roomNumbers">Room numbers (comma-separated)</label>
+                <textarea
+                  id="roomNumbers"
+                  rows={3}
+                  value={rooms}
+                  onChange={(e) => setRooms(e.target.value)}
+                  placeholder="101, 102, 103, 201"
+                />
+              </div>
 
+              <div className="sv-field full">
+                <button type="submit" className="sv-btn-primary" disabled={submitting}>
+                  {submitting ? "Creating rooms..." : "Create rooms"}
+                </button>
+              </div>
             </form>
           </div>
         </div>
