@@ -8,116 +8,103 @@ import axios from "axios";
 const API_URL =
   process.env.REACT_APP_API_URL ||
   "https://stayvora-backend.onrender.com/api";
-  
+
 const New = ({ inputs, title }) => {
   const [file, setFile] = useState("");
-  const [info, setInfo] = useState("");
+  const [info, setInfo] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleChange = (e) => {
+    const value =
+      e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setInfo((prev) => ({
       ...prev,
-      [e.target.id]: e.target.value,
+      [e.target.id]: value,
     }));
   };
 
   const handleClick = async (e) => {
     e.preventDefault();
 
-    const data = new FormData();
-
-    data.append("file", file);
-    data.append("upload_preset", "upload");
-
     try {
-      // Upload image to Cloudinary
-      const uploadRes = await axios.post(
-        "https://api.cloudinary.com/v1_1/demvu46na/image/upload",
-        data
-      );
+      setSubmitting(true);
+      let imgUrl = "";
 
-      const { url } = uploadRes.data;
+      if (file) {
+        const data = new FormData();
+        data.append("file", file);
+        data.append("upload_preset", "upload");
+        const uploadRes = await axios.post(
+          "https://api.cloudinary.com/v1_1/demvu46na/image/upload",
+          data
+        );
+        imgUrl = uploadRes.data.url;
+      }
 
-      // Create new user
       const newUser = {
         ...info,
-        img: url,
+        ...(imgUrl ? { img: imgUrl } : {}),
       };
 
-      await axios.post(
-        `${API_URL}/auth/register`,
-        newUser,
-        {
-          withCredentials: true,
-        }
-      );
+      await axios.post(`${API_URL}/auth/register`, newUser, {
+        withCredentials: true,
+      });
 
-      console.log("USER CREATED SUCCESSFULLY");
-
-      // Reset form
-      setInfo("");
+      alert("User created successfully!");
+      setInfo({});
       setFile("");
     } catch (error) {
-      console.log(
-        "CREATE USER ERROR:",
-        error.response?.data || error.message
-      );
+      alert(error.response?.data?.message || "User creation failed!");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="new">
-      <Sidebar />
+    <div className="admin-shell">
+      <Sidebar
+        mobileOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
 
-      <div className="newContainer">
-        <Navbar />
+      <div className="admin-main">
+        <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
 
-        <div className="top">
-          <h1>{title}</h1>
-        </div>
-
-        <div className="bottom">
-
-          {/* Image */}
-          <div className="left">
-            <img
-              src={
-                file
-                  ? URL.createObjectURL(file)
-                  : "https://icon-library.com/images/no-image-icon/no-image-icon-0.jpg"
-              }
-              alt=""
-            />
+        <div className="admin-content">
+          <div className="admin-page-header">
+            <div>
+              <h1>{title}</h1>
+              <p>Create a new guest or admin account.</p>
+            </div>
           </div>
 
-          {/* Form */}
-          <div className="right">
-            <form onSubmit={handleClick}>
+          <div className="sv-form-card">
+            <div className="sv-form-preview">
+              <img
+                src={
+                  file
+                    ? URL.createObjectURL(file)
+                    : "https://images.pexels.com/photos/941693/pexels-photo-941693.jpeg?auto=compress&cs=tinysrgb&w=400"
+                }
+                alt="User preview"
+              />
+              <label htmlFor="file" className="sv-btn-secondary">
+                <DriveFolderUploadOutlinedIcon fontSize="small" />
+                <span>Upload photo</span>
+              </label>
+              <input
+                type="file"
+                id="file"
+                onChange={(e) => setFile(e.target.files[0])}
+                style={{ display: "none" }}
+              />
+            </div>
 
-              {/* Upload image */}
-              <div className="formInput">
-                <label htmlFor="file">
-                  Image:
-                  <DriveFolderUploadOutlinedIcon className="icon" />
-                </label>
-
-                <input
-                  type="file"
-                  id="file"
-                  onChange={(e) =>
-                    setFile(e.target.files[0])
-                  }
-                  style={{ display: "none" }}
-                />
-              </div>
-
-              {/* Dynamic inputs */}
+            <form onSubmit={handleClick} className="sv-form-grid">
               {inputs.map((input) => (
-                <div
-                  className="formInput"
-                  key={input.id}
-                >
-                  <label>{input.label}</label>
-
+                <div className="sv-field" key={input.id}>
+                  <label htmlFor={input.id}>{input.label}</label>
                   <input
                     onChange={handleChange}
                     type={input.type}
@@ -127,10 +114,11 @@ const New = ({ inputs, title }) => {
                 </div>
               ))}
 
-              <button type="submit">
-                Send
-              </button>
-
+              <div className="sv-field full">
+                <button type="submit" className="sv-btn-primary" disabled={submitting}>
+                  {submitting ? "Creating..." : "Create user"}
+                </button>
+              </div>
             </form>
           </div>
         </div>

@@ -1,12 +1,13 @@
-import "./register.css";
 import { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { ArrowRight } from "lucide-react";
+import Navbar from "../../components/navbar/Navbar";
+import Footer from "../../components/footer/Footer";
+import { FormField } from "../../components/formFields/FormFields";
 import { AuthContext } from "../../components/context/AuthContext.jsx";
-import { useNavigate } from "react-router-dom";
-
-const API_URL =
-  import.meta.env.VITE_API_URL ||
-  "https://stayvora-backend.onrender.com/api";
+import { useToast } from "../../components/context/ToastContext.jsx";
+import { API_URL } from "../../utils/api";
 
 const Register = () => {
   const [credentials, setCredentials] = useState({
@@ -16,49 +17,48 @@ const Register = () => {
     city: "",
     password: "",
   });
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const { dispatch, error, loading } = useContext(AuthContext);
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
-    setCredentials((prev) => ({
-      ...prev,
-      [e.target.id]: e.target.value,
-    }));
+    const { id, value } = e.target;
+    setCredentials((prev) => ({ ...prev, [id]: value }));
+    if (fieldErrors[id]) {
+      setFieldErrors((prev) => ({ ...prev, [id]: "" }));
+    }
   };
 
-  const handleClick = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const nextErrors = {};
+    if (!credentials.username.trim()) nextErrors.username = "Username is required.";
     if (
-      !credentials.username ||
-      !credentials.email ||
-      !credentials.country ||
-      !credentials.city ||
-      !credentials.password
+      !credentials.email.trim() ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(credentials.email.trim())
     ) {
-      dispatch({
-        type: "LOGIN_FAILURE",
-        payload: {
-          message: "Please fill all fields",
-        },
-      });
+      nextErrors.email = "Valid email address is required.";
+    }
+    if (!credentials.country.trim()) nextErrors.country = "Country is required.";
+    if (!credentials.city.trim()) nextErrors.city = "City is required.";
+    if (!credentials.password || credentials.password.length < 6) {
+      nextErrors.password = "Password must be at least 6 characters.";
+    }
 
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
       return;
     }
 
     dispatch({ type: "LOGIN_START" });
 
     try {
-      const res = await axios.post(
-        `${API_URL}/auth/register`,
-        credentials,
-        {
-          withCredentials: true,
-        }
-      );
-
-      console.log("REGISTER RESPONSE:", res.data);
+      const res = await axios.post(`${API_URL}/auth/register`, credentials, {
+        withCredentials: true,
+      });
 
       dispatch({
         type: "LOGIN_SUCCESS",
@@ -68,109 +68,126 @@ const Register = () => {
         },
       });
 
+      showToast("Account created! Welcome to Stayvora.");
       navigate("/");
-    } catch (error) {
-      console.log(
-        "REGISTER ERROR:",
-        error.response?.data || error.message
-      );
-
+    } catch (err) {
+      const errPayload = err.response?.data || {
+        message: "Registration failed",
+      };
       dispatch({
         type: "LOGIN_FAILURE",
-        payload:
-          error.response?.data || {
-            message: "Registration failed",
-          },
+        payload: errPayload,
       });
+      showToast(errPayload.message || "Registration failed", "error");
     }
   };
 
   return (
-    <div className="register">
-      <div className="rContainer">
-        <h1>Create Account</h1>
+    <div className="min-h-screen flex flex-col bg-white text-forest">
+      <Navbar />
 
-        <form onSubmit={handleClick}>
-          {/* USERNAME */}
-          <input
-            type="text"
-            placeholder="username"
-            id="username"
-            value={credentials.username}
-            onChange={handleChange}
-            className="rInput"
-            autoComplete="username"
-          />
-
-          {/* EMAIL */}
-          <input
-            type="email"
-            placeholder="email"
-            id="email"
-            value={credentials.email}
-            onChange={handleChange}
-            className="rInput"
-            autoComplete="email"
-          />
-
-          {/* COUNTRY */}
-          <input
-            type="text"
-            placeholder="country"
-            id="country"
-            value={credentials.country}
-            onChange={handleChange}
-            className="rInput"
-            autoComplete="country-name"
-          />
-
-          {/* CITY */}
-          <input
-            type="text"
-            placeholder="city"
-            id="city"
-            value={credentials.city}
-            onChange={handleChange}
-            className="rInput"
-            autoComplete="address-level2"
-          />
-
-          {/* PASSWORD */}
-          <input
-            type="password"
-            placeholder="password"
-            id="password"
-            value={credentials.password}
-            onChange={handleChange}
-            className="rInput"
-            autoComplete="new-password"
-          />
-
-          {/* REGISTER BUTTON */}
-          <button
-            type="submit"
-            className="rButton"
-            disabled={loading}
-          >
-            {loading ? "Creating Account..." : "REGISTER"}
-          </button>
-
-          {error && (
-            <span className="registerError">
-              {error.message}
+      <main className="flex-1 flex items-center justify-center px-4 py-12 sm:py-16">
+        <div className="max-w-lg w-full bg-cream rounded-3xl p-8 sm:p-10 border border-black/[0.06] shadow-card space-y-6">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-widest text-evergreen">
+              Join Stayvora
             </span>
-          )}
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-forest">
+              Create your account
+            </h1>
+            <p className="mt-1 text-sm text-forest/65">
+              Start booking thoughtful stays and managing your trips effortlessly.
+            </p>
+          </div>
 
-          {/* BACK TO HOME BUTTON */}
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="backHomeButton"
-          >
-            ← Back to Home
-          </button>
-        </form>
-      </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <FormField
+              id="username"
+              label="Username"
+              placeholder="alex_morgan"
+              value={credentials.username}
+              onChange={handleChange}
+              error={fieldErrors.username}
+              required
+              autoComplete="username"
+            />
+
+            <FormField
+              id="email"
+              label="Email address"
+              type="email"
+              placeholder="you@example.com"
+              value={credentials.email}
+              onChange={handleChange}
+              error={fieldErrors.email}
+              required
+              autoComplete="email"
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField
+                id="country"
+                label="Country"
+                placeholder="India"
+                value={credentials.country}
+                onChange={handleChange}
+                error={fieldErrors.country}
+                required
+                autoComplete="country-name"
+              />
+              <FormField
+                id="city"
+                label="City"
+                placeholder="Jaipur"
+                value={credentials.city}
+                onChange={handleChange}
+                error={fieldErrors.city}
+                required
+                autoComplete="address-level2"
+              />
+            </div>
+
+            <FormField
+              id="password"
+              label="Password"
+              type="password"
+              placeholder="At least 6 characters"
+              value={credentials.password}
+              onChange={handleChange}
+              error={fieldErrors.password}
+              required
+              autoComplete="new-password"
+            />
+
+            {error?.message && (
+              <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-700">
+                {error.message}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-evergreen hover:bg-evergreen-dark text-white font-semibold text-sm py-3.5 transition-colors disabled:opacity-60"
+            >
+              <span>{loading ? "Creating account..." : "Create account"}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </form>
+
+          <div className="pt-4 border-t border-black/[0.08] text-center text-sm text-forest/70">
+            Already have an account?{" "}
+            <Link
+              to="/login"
+              className="font-semibold text-evergreen hover:text-evergreen-dark"
+            >
+              Sign in
+            </Link>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
     </div>
   );
 };

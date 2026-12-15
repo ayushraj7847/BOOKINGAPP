@@ -1,15 +1,14 @@
 .chart {
-  flex: 4;
-  -webkit-box-shadow: 2px 4px 10px 1px rgba(0, 0, 0, 0.47);
-  box-shadow: 2px 4px 10px 1px rgba(201, 201, 201, 0.47);
-  padding: 10px;
-  color: gray;
+  background: #ffffff;
+  border: 1px solid rgba(20, 43, 43, 0.08);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 12px rgba(20, 43, 43, 0.04);
 
   .title {
-    margin-bottom: 20px;
-  }
-
-  .chartGrid {
-    stroke: rgb(228, 225, 225);
+    font-size: 16px;
+    font-weight: 600;
+    color: #142b2b;
+    margin-bottom: 18px;
   }
 }

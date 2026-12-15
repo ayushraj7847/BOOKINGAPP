@@ -15,8 +15,9 @@ const NewHotel = () => {
   const [files, setFiles] = useState("");
   const [info, setInfo] = useState({});
   const [rooms, setRooms] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Get rooms from live backend
   const { data, loading } = useFetch("/rooms");
 
   const handleChange = (e) => {
@@ -31,7 +32,6 @@ const NewHotel = () => {
       e.target.selectedOptions,
       (option) => option.value
     );
-
     setRooms(value);
   };
 
@@ -39,112 +39,85 @@ const NewHotel = () => {
     e.preventDefault();
 
     try {
-      // Upload hotel images to Cloudinary
-      const list = await Promise.all(
-        Object.values(files).map(async (file) => {
-          const data = new FormData();
+      setSubmitting(true);
+      const list = files
+        ? await Promise.all(
+            Object.values(files).map(async (file) => {
+              const data = new FormData();
+              data.append("file", file);
+              data.append("upload_preset", "upload");
+              const uploadRes = await axios.post(
+                "https://api.cloudinary.com/v1_1/demvu46na/image/upload",
+                data
+              );
+              return uploadRes.data.url;
+            })
+          )
+        : [];
 
-          data.append("file", file);
-          data.append("upload_preset", "upload");
-
-          const uploadRes = await axios.post(
-            "https://api.cloudinary.com/v1_1/demvu46na/image/upload",
-            data
-          );
-
-          const { url } = uploadRes.data;
-
-          return url;
-        })
-      );
-
-      // Create hotel data
       const newhotel = {
         ...info,
         rooms,
         photos: list,
       };
 
-      // Create hotel using live Render backend
-      const res = await axios.post(
-        `${API_URL}/hotels`,
-        newhotel,
-        {
-          withCredentials: true,
-        }
-      );
+      await axios.post(`${API_URL}/hotels`, newhotel, {
+        withCredentials: true,
+      });
 
-      console.log("HOTEL CREATED:", res.data);
-
-      alert("Hotel has been created successfully!");
+      alert("Property has been created successfully!");
     } catch (error) {
-      console.log(
-        "HOTEL CREATE ERROR:",
-        error.response?.data || error.message
-      );
-
-      alert(
-        error.response?.data?.message ||
-          "Hotel creation failed!"
-      );
+      alert(error.response?.data?.message || "Property creation failed!");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="new">
-      <Sidebar />
+    <div className="admin-shell">
+      <Sidebar
+        mobileOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
 
-      <div className="newContainer">
-        <Navbar />
+      <div className="admin-main">
+        <Navbar onMenuClick={() => setMobileMenuOpen(true)} />
 
-        <div className="top">
-          <h1>Add New Hotel</h1>
-        </div>
-
-        <div className="bottom">
-
-          {/* Image preview */}
-          <div className="left">
-            <img
-              src={
-                files && files.length > 0
-                  ? URL.createObjectURL(files[0])
-                  : "https://icon-library.com/images/no-image-icon/no-image-icon-0.jpg"
-              }
-              alt=""
-            />
+        <div className="admin-content">
+          <div className="admin-page-header">
+            <div>
+              <h1>Add new property</h1>
+              <p>Create a new stay listing with photos and room assignments.</p>
+            </div>
           </div>
 
-          <div className="right">
+          <div className="sv-form-card">
+            <div className="sv-form-preview">
+              <img
+                src={
+                  files && files.length > 0
+                    ? URL.createObjectURL(files[0])
+                    : "https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=600"
+                }
+                alt="Property preview"
+              />
+              <label htmlFor="file" className="sv-btn-secondary">
+                <DriveFolderUploadOutlinedIcon fontSize="small" />
+                <span>Upload images</span>
+              </label>
+              <input
+                type="file"
+                id="file"
+                multiple
+                onChange={(e) => setFiles(e.target.files)}
+                style={{ display: "none" }}
+              />
+            </div>
 
-            <form onSubmit={handleClick}>
-
-              {/* Upload images */}
-              <div className="formInput">
-                <label htmlFor="file">
-                  Image:
-                  <DriveFolderUploadOutlinedIcon className="icon" />
-                </label>
-
-                <input
-                  type="file"
-                  id="file"
-                  multiple
-                  onChange={(e) =>
-                    setFiles(e.target.files)
-                  }
-                  style={{ display: "none" }}
-                />
-              </div>
-
-              {/* Hotel information */}
+            <form onSubmit={handleClick} className="sv-form-grid">
               {hotelInputs.map((input) => (
-                <div
-                  className="formInput"
-                  key={input.id}
-                >
-                  <label>{input.label}</label>
-
+                <div className="sv-field" key={input.id}>
+                  <label htmlFor={input.id}>{input.label}</label>
                   <input
                     id={input.id}
                     onChange={handleChange}
@@ -154,71 +127,46 @@ const NewHotel = () => {
                 </div>
               ))}
 
-              {/* Hotel password */}
-              <div className="formInput">
-                <label>Hotel Password</label>
-
+              <div className="sv-field">
+                <label htmlFor="adminPassword">Property Admin Password</label>
                 <input
                   id="adminPassword"
                   type="password"
-                  placeholder="Enter hotel admin password"
+                  placeholder="Enter property admin password"
                   onChange={handleChange}
                 />
               </div>
 
-              {/* Featured */}
-              <div className="formInput">
-                <label>Featured</label>
-
-                <select
-                  id="featured"
-                  onChange={handleChange}
-                  defaultValue="false"
-                >
-                  <option value="false">
-                    NO
-                  </option>
-
-                  <option value="true">
-                    YES
-                  </option>
+              <div className="sv-field">
+                <label htmlFor="featured">Featured</label>
+                <select id="featured" onChange={handleChange} defaultValue="false">
+                  <option value="false">No</option>
+                  <option value="true">Yes</option>
                 </select>
               </div>
 
-              {/* Rooms */}
-              <div className="selectRooms">
-                <label>Rooms</label>
-
-                <select
-                  id="rooms"
-                  multiple
-                  onChange={handleSelect}
-                >
+              <div className="sv-field full">
+                <label htmlFor="rooms">Rooms</label>
+                <select id="rooms" multiple onChange={handleSelect}>
                   {loading ? (
-                    <option>
-                      Loading...
-                    </option>
+                    <option>Loading...</option>
                   ) : data && data.length > 0 ? (
                     data.map((room) => (
-                      <option
-                        key={room._id}
-                        value={room._id}
-                      >
+                      <option key={room._id} value={room._id}>
                         {room.title}
                       </option>
                     ))
                   ) : (
-                    <option>
-                      No rooms found
-                    </option>
+                    <option disabled>No rooms found</option>
                   )}
                 </select>
               </div>
 
-              <button type="submit">
-                Send
-              </button>
-
+              <div className="sv-field full">
+                <button type="submit" className="sv-btn-primary" disabled={submitting}>
+                  {submitting ? "Creating..." : "Create property"}
+                </button>
+              </div>
             </form>
           </div>
         </div>

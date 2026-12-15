@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #142B2B;
+    background-color: #FFFFFF;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #FFFFFF;
+    color: #142B2B;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Custom scrollbar for clean editorial feel */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F7F5F0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C7D4CE;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2F6B5F;
+}
+
+/* Stayvora overrides for react-date-range */
+.stayvora-daterange .rdrCalendarWrapper {
+  font-family: "Inter", system-ui, sans-serif;
+  color: #142B2B;
+  border-radius: 16px;
+}
+
+.stayvora-daterange .rdrDayToday .rdrDayNumber span:after {
+  background: #2F6B5F;
+}
+
+.stayvora-daterange .rdrSelected,
+.stayvora-daterange .rdrInRange,
+.stayvora-daterange .rdrStartEdge,
+.stayvora-daterange .rdrEndEdge {
+  background: #2F6B5F;
+}
+
+.stayvora-daterange .rdrDayNumber span {
+  color: #142B2B;
+}
+
+.stayvora-daterange .rdrDayPassive .rdrDayNumber span {
+  color: #9CA3AF;
+}
+
+.stayvora-daterange .rdrNextPrevButton {
+  background: #F7F5F0;
+  border-radius: 8px;
+}
+
+.stayvora-daterange .rdrNextPrevButton:hover {
+  background: #EAF2EE;
+}

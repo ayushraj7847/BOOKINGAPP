@@ -5,37 +5,19 @@ import Header from "../../components/header/Header";
 import MailList from "../../components/maillist/MailList";
 import Navbar from "../../components/navbar/Navbar";
 import PropertyList from "../../components/propertyList/PropertyList";
-import "./home.css";
 
 const Home = () => {
   return (
-    <div>
+    <div className="min-h-screen flex flex-col bg-white text-forest">
       <Navbar />
-      <Header />
-
-      <div className="homeContainer">
-
-        <Featured />
-
-        <div className="sectionTitle">
-          <h1>🏨 Browse by property type</h1>
-          <span>View all property types →</span>
-        </div>
-
-        <PropertyList />
-
-        <div className="sectionTitle">
-          <h1>❤️ Homes guests love</h1>
-          <span>View all properties →</span>
-        </div>
-
+      <main className="flex-1">
+        <Header />
         <FeaturedPropeties />
-
+        <Featured />
+        <PropertyList />
         <MailList />
-
-        <Footer />
-
-      </div>
+      </main>
+      <Footer />
     </div>
   );
 };

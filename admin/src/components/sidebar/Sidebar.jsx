@@ -1,209 +1,94 @@
 import "./sidebar.scss";
-import DashboardIcon from "@mui/icons-material/Dashboard";
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
-import LocalShippingIcon from "@mui/icons-material/LocalShipping";
-import CreditCardIcon from "@mui/icons-material/CreditCard";
-import StoreIcon from "@mui/icons-material/Store";
-import InsertChartIcon from "@mui/icons-material/InsertChart";
-import SettingsApplicationsIcon from "@mui/icons-material/SettingsApplications";
-import ExitToAppIcon from "@mui/icons-material/ExitToApp";
-import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
-import SettingsSystemDaydreamOutlinedIcon from "@mui/icons-material/SettingsSystemDaydreamOutlined";
-import PsychologyOutlinedIcon from "@mui/icons-material/PsychologyOutlined";
+import HotelOutlinedIcon from "@mui/icons-material/HotelOutlined";
+import MeetingRoomOutlinedIcon from "@mui/icons-material/MeetingRoomOutlined";
+import BookmarkBorderOutlinedIcon from "@mui/icons-material/BookmarkBorderOutlined";
 import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
-import { Link, useNavigate } from "react-router-dom";
-import { DarkModeContext } from "../../context/darkModeContext";
+import ExitToAppIcon from "@mui/icons-material/ExitToApp";
+import CloseIcon from "@mui/icons-material/Close";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { useContext } from "react";
 
-const Sidebar = () => {
-  const { dispatch: darkModeDispatch } =
-    useContext(DarkModeContext);
-
-  const { dispatch: authDispatch } =
-    useContext(AuthContext);
-
+const Sidebar = ({ mobileOpen = false, onClose }) => {
+  const { user, dispatch: authDispatch } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = () => {
-    // Clear admin login state
     authDispatch({ type: "LOGOUT" });
-
-    // Remove saved user
     localStorage.removeItem("user");
-
-    // Go to login page
+    if (onClose) onClose();
     navigate("/login");
   };
 
+  const navItems = [
+    { to: "/", label: "Overview", icon: DashboardOutlinedIcon, match: (p) => p === "/" },
+    { to: "/bookings", label: "Bookings", icon: BookmarkBorderOutlinedIcon, match: (p) => p.startsWith("/bookings") },
+    { to: "/hotels", label: "Properties", icon: HotelOutlinedIcon, match: (p) => p.startsWith("/hotels") },
+    { to: "/rooms", label: "Rooms", icon: MeetingRoomOutlinedIcon, match: (p) => p.startsWith("/rooms") },
+    { to: "/users", label: "Guests", icon: PersonOutlineIcon, match: (p) => p.startsWith("/users") },
+    { to: "/profile", label: "Property Profile", icon: AccountCircleOutlinedIcon, match: (p) => p.startsWith("/profile") },
+  ];
+
   return (
-    <div className="sidebar">
-
-      {/* Logo */}
-      <div className="top">
-        <Link
-          to="/"
-          style={{ textDecoration: "none" }}
-        >
-          <span className="logo">
-            Stayvora Admin
-          </span>
-        </Link>
-      </div>
-
-      <hr />
-
-      <div className="center">
-        <ul>
-
-          {/* Main */}
-          <p className="title">MAIN</p>
-
-          <Link
-            to="/"
-            style={{ textDecoration: "none" }}
-          >
-            <li>
-              <DashboardIcon className="icon" />
-              <span>Dashboard</span>
-            </li>
+    <>
+      {mobileOpen && (
+        <div className="sidebar-backdrop" onClick={onClose} />
+      )}
+      <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
+        <div className="top">
+          <Link to="/" className="logo-link" onClick={onClose}>
+            <span className="logo">stayvora</span>
+            <span className="logo-badge">Admin</span>
           </Link>
 
-          {/* Lists */}
-          <p className="title">LISTS</p>
+          {onClose && (
+            <button
+              type="button"
+              className="mobile-close-btn"
+              onClick={onClose}
+              aria-label="Close navigation"
+            >
+              <CloseIcon fontSize="small" />
+            </button>
+          )}
+        </div>
 
-          <Link
-            to="/users"
-            style={{ textDecoration: "none" }}
-          >
-            <li>
-              <PersonOutlineIcon className="icon" />
-              <span>Users</span>
-            </li>
-          </Link>
+        {user?.hotelName && (
+          <div className="property-pill">
+            <span className="pill-label">Active Property</span>
+            <strong className="pill-name">{user.hotelName}</strong>
+          </div>
+        )}
 
-          <Link
-            to="/hotels"
-            style={{ textDecoration: "none" }}
-          >
-            <li>
-              <StoreIcon className="icon" />
-              <span>Hotels</span>
-            </li>
-          </Link>
+        <div className="center">
+          <p className="title">WORKSPACE</p>
+          <ul>
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = item.match(location.pathname);
+              return (
+                <li key={item.to} className={active ? "active" : ""}>
+                  <Link to={item.to} onClick={onClose}>
+                    <Icon className="icon" />
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
-          <Link
-            to="/rooms"
-            style={{ textDecoration: "none" }}
-          >
-            <li>
-              <CreditCardIcon className="icon" />
-              <span>Rooms</span>
-            </li>
-          </Link>
-
-          <Link
-            to="/bookings"
-            style={{ textDecoration: "none" }}
-          >
-            <li>
-              <LocalShippingIcon className="icon" />
-              <span>Bookings</span>
-            </li>
-          </Link>
-
-          {/* Useful */}
-          <p className="title">USEFUL</p>
-
-          <Link
-            to="/stats"
-            style={{ textDecoration: "none" }}
-          >
-            <li>
-              <InsertChartIcon className="icon" />
-              <span>Stats</span>
-            </li>
-          </Link>
-
-          <Link
-            to="/notifications"
-            style={{ textDecoration: "none" }}
-          >
-            <li>
-              <NotificationsNoneIcon className="icon" />
-              <span>Notifications</span>
-            </li>
-          </Link>
-
-          {/* Service */}
-          <p className="title">SERVICE</p>
-
-          <li>
-            <SettingsSystemDaydreamOutlinedIcon className="icon" />
-            <span>System Health</span>
-          </li>
-
-          <li>
-            <PsychologyOutlinedIcon className="icon" />
-            <span>Logs</span>
-          </li>
-
-          <Link
-            to="/settings"
-            style={{ textDecoration: "none" }}
-          >
-            <li>
-              <SettingsApplicationsIcon className="icon" />
-              <span>Settings</span>
-            </li>
-          </Link>
-
-          {/* User */}
-          <p className="title">USER</p>
-
-          <Link
-            to="/profile"
-            style={{ textDecoration: "none" }}
-          >
-            <li>
-              <AccountCircleOutlinedIcon className="icon" />
-              <span>Profile</span>
-            </li>
-          </Link>
-
-          {/* Logout */}
-          <li onClick={handleLogout}>
+        <div className="bottom">
+          <button type="button" className="logout-btn" onClick={handleLogout}>
             <ExitToAppIcon className="icon" />
-            <span>Logout</span>
-          </li>
-
-        </ul>
-      </div>
-
-      {/* Theme */}
-      <div className="bottom">
-
-        <div
-          className="colorOption"
-          onClick={() =>
-            darkModeDispatch({
-              type: "LIGHT",
-            })
-          }
-        ></div>
-
-        <div
-          className="colorOption"
-          onClick={() =>
-            darkModeDispatch({
-              type: "DARK",
-            })
-          }
-        ></div>
-
-      </div>
-
-    </div>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+    </>
   );
 };
 

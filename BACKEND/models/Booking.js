@@ -49,6 +49,22 @@ const bookingSchema = new mongoose.Schema(
       required: true,
     },
 
+    guestName: {
+      type: String,
+    },
+
+    guestEmail: {
+      type: String,
+    },
+
+    guestPhone: {
+      type: String,
+    },
+
+    guests: {
+      type: Number,
+    },
+
     status: {
       type: String,
       enum: ["Confirmed", "Cancelled"],

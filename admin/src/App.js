@@ -7,23 +7,12 @@ import NewRoom from "./pages/newRoom/NewRoom";
 import NewHotel from "./pages/newHotel/NewHotel";
 import Profile from "./pages/profile/Profile";
 
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-} from "react-router-dom";
-
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { userInputs } from "./formSource";
-
 import "./style/dark.scss";
+import "./style/stayvora.scss";
 
-import {
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-
+import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "./context/AuthContext";
 import { DarkModeContext } from "./context/darkModeContext";
 
@@ -36,67 +25,41 @@ import {
 
 function App() {
   const { darkMode } = useContext(DarkModeContext);
-
   const { dispatch: authDispatch } = useContext(AuthContext);
-
-  // Check login session when app starts
   const [sessionChecked, setSessionChecked] = useState(false);
 
   useEffect(() => {
-    const sessionStarted = sessionStorage.getItem(
-      "stayvora_admin_session"
-    );
+    const sessionStarted = sessionStorage.getItem("stayvora_admin_session");
 
     if (!sessionStarted) {
-      // Clear old login from previous browser session
       localStorage.removeItem("user");
-
-      // Clear auth state
-      authDispatch({
-        type: "LOGOUT",
-      });
-
-      sessionStorage.setItem(
-        "stayvora_admin_session",
-        "true"
-      );
+      authDispatch({ type: "LOGOUT" });
+      sessionStorage.setItem("stayvora_admin_session", "true");
     }
 
     setSessionChecked(true);
   }, [authDispatch]);
 
-  // Protect admin pages
   const ProtectedRoute = ({ children }) => {
     const { user } = useContext(AuthContext);
 
-    if (!user) {
-      return <Navigate to="/login" />;
-    }
-
-    if (!user.isAdmin) {
+    if (!user || !user.isAdmin) {
       return <Navigate to="/login" />;
     }
 
     return children;
   };
 
-  // Wait until login session is checked
   if (!sessionChecked) {
     return null;
   }
 
   return (
-    <div className={darkMode ? "app dark" : "app"}>
+    <div className={darkMode ? "app dark stayvora-admin" : "app stayvora-admin"}>
       <BrowserRouter>
         <Routes>
+          <Route path="/login" element={<Login />} />
 
-          {/* Login */}
-          <Route
-            path="/login"
-            element={<Login />}
-          />
-
-          {/* Dashboard */}
           <Route
             path="/"
             element={
@@ -106,8 +69,6 @@ function App() {
             }
           />
 
-          {/* ================= USERS ================= */}
-
           <Route
             path="/users"
             element={
@@ -116,7 +77,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/users/:userId"
             element={
@@ -125,20 +85,14 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/users/new"
             element={
               <ProtectedRoute>
-                <New
-                  inputs={userInputs}
-                  title="Add New User"
-                />
+                <New inputs={userInputs} title="Add New User" />
               </ProtectedRoute>
             }
           />
-
-          {/* ================= HOTELS ================= */}
 
           <Route
             path="/hotels"
@@ -148,7 +102,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/hotels/:hotelId"
             element={
@@ -157,7 +110,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/hotels/new"
             element={
@@ -167,8 +119,6 @@ function App() {
             }
           />
 
-          {/* ================= ROOMS ================= */}
-
           <Route
             path="/rooms"
             element={
@@ -177,7 +127,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/rooms/:hotelId"
             element={
@@ -186,7 +135,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
           <Route
             path="/rooms/new"
             element={
@@ -195,8 +143,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-
-          {/* ================= BOOKINGS ================= */}
 
           <Route
             path="/bookings"
@@ -207,8 +153,6 @@ function App() {
             }
           />
 
-          {/* ================= PROFILE ================= */}
-
           <Route
             path="/profile"
             element={
@@ -218,12 +162,7 @@ function App() {
             }
           />
 
-          {/* Unknown route */}
-          <Route
-            path="*"
-            element={<Navigate to="/" />}
-          />
-
+          <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </BrowserRouter>
     </div>
