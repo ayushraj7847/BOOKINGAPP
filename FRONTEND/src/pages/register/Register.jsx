@@ -86,8 +86,8 @@ const Register = () => {
     <div className="min-h-screen flex flex-col bg-white text-forest">
       <Navbar />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-12 sm:py-16">
-        <div className="max-w-lg w-full bg-cream rounded-3xl p-8 sm:p-10 border border-black/[0.06] shadow-card space-y-6">
+      <main className="stayvora-auth-main flex-1 flex items-center justify-center px-4 py-12 sm:py-16">
+        <div className="stayvora-auth-card max-w-lg w-full bg-cream rounded-3xl p-8 sm:p-10 border border-black/[0.06] shadow-card space-y-6">
           <div>
             <span className="text-xs font-semibold uppercase tracking-widest text-evergreen">
               Join Stayvora

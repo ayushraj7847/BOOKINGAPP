@@ -117,7 +117,7 @@ const SearchBar = ({ initialCity = "", compact = false, onSearchSubmit }) => {
   return (
     <form
       onSubmit={handleSearch}
-      className={`bg-white rounded-2xl border border-black/[0.08] shadow-card ${
+      className={`stayvora-search bg-white rounded-2xl border border-black/[0.08] shadow-card ${
         compact ? "p-2 sm:p-2.5" : "p-2.5 sm:p-3"
       }`}
     >
@@ -194,7 +194,7 @@ const SearchBar = ({ initialCity = "", compact = false, onSearchSubmit }) => {
                 moveRangeOnFirstSelection={false}
                 ranges={dateRange}
                 minDate={new Date()}
-                rangeColors={["#2F6B5F"]}
+                rangeColors={["#66735b"]}
               />
               <div className="flex justify-end px-3 pb-2">
                 <button

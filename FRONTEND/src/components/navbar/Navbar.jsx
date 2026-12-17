@@ -56,12 +56,12 @@ const Navbar = () => {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-black/[0.06]">
+    <header className="stayvora-nav sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-black/[0.06]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
         {/* Brand Wordmark */}
         <Link
           to="/"
-          className="text-xl sm:text-2xl font-bold tracking-tight text-forest flex items-center gap-2"
+          className="stayvora-wordmark text-xl sm:text-2xl font-bold tracking-tight text-forest flex items-center gap-2"
         >
           <span>stayvora</span>
         </Link>

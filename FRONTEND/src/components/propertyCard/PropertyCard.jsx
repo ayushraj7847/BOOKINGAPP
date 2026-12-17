@@ -22,6 +22,11 @@ const PropertyCard = ({ hotel, variant = "grid", linkState }) => {
     );
   };
 
+  const handleImageError = (e) => {
+    e.currentTarget.onerror = null;
+    e.currentTarget.src = getHotelImage([], 1);
+  };
+
   const photo = getHotelImage(hotel?.photos, 0);
   const formattedType = hotel?.type
     ? hotel.type.charAt(0).toUpperCase() + hotel.type.slice(1)
@@ -29,7 +34,7 @@ const PropertyCard = ({ hotel, variant = "grid", linkState }) => {
 
   if (variant === "horizontal") {
     return (
-      <article className="group bg-white rounded-2xl border border-black/[0.07] shadow-soft hover:shadow-card transition-all overflow-hidden flex flex-col sm:flex-row">
+      <article className="stayvora-property-card group bg-white rounded-2xl border border-black/[0.07] shadow-soft hover:shadow-card transition-all overflow-hidden flex flex-col sm:flex-row">
         <Link
           to={`/hotels/${hotel._id}`}
           state={linkState}
@@ -38,6 +43,9 @@ const PropertyCard = ({ hotel, variant = "grid", linkState }) => {
           <img
             src={photo}
             alt={hotel.name}
+            loading="lazy"
+            decoding="async"
+            onError={handleImageError}
             className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
           />
           <button
@@ -118,12 +126,15 @@ const PropertyCard = ({ hotel, variant = "grid", linkState }) => {
     <Link
       to={`/hotels/${hotel._id}`}
       state={linkState}
-      className="group block rounded-2xl bg-white border border-black/[0.06] shadow-soft hover:shadow-card transition-all overflow-hidden"
+      className="stayvora-property-card group block rounded-2xl bg-white border border-black/[0.06] shadow-soft hover:shadow-card transition-all overflow-hidden"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-cream">
         <img
           src={photo}
           alt={hotel.name}
+          loading="lazy"
+          decoding="async"
+          onError={handleImageError}
           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
         />
         <button

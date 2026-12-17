@@ -139,7 +139,7 @@ const List = () => {
       <Navbar />
 
       {/* Compact Top Search Bar */}
-      <section className="bg-cream/60 border-b border-black/[0.06] py-5">
+      <section className="stayvora-list-search bg-cream/60 border-b border-black/[0.06] py-5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SearchBar
             initialCity={searchedCity}
@@ -149,7 +149,7 @@ const List = () => {
         </div>
       </section>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <main className="stayvora-listings flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
         {/* Heading & Controls */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-black/[0.06]">
           <div>

@@ -174,7 +174,7 @@ const MyBookings = () => {
     <div className="min-h-screen flex flex-col bg-white text-forest">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+      <main className="stayvora-bookings flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
         {/* Heading (PDF Page 6) */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
@@ -282,7 +282,7 @@ const MyBookings = () => {
                   return (
                     <div
                       key={booking._id}
-                      className="rounded-2xl bg-white border border-black/[0.08] shadow-soft p-4 sm:p-5 flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between"
+                      className="stayvora-booking-card rounded-2xl bg-white border border-black/[0.08] shadow-soft p-4 sm:p-5 flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between"
                     >
                       <div className="flex flex-col sm:flex-row gap-4 sm:items-center w-full">
                         <img
