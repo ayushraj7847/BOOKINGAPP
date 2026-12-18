@@ -278,7 +278,7 @@ const Checkout = () => {
     <div className="min-h-screen flex flex-col bg-white text-forest">
       <Navbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <main className="stayvora-checkout flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <button
           type="button"
           onClick={() => navigate(`/hotels/${id}`)}
@@ -299,7 +299,7 @@ const Checkout = () => {
 
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Guest Details (Warm Cream Card) */}
-          <div className="lg:col-span-7 bg-cream rounded-2xl p-6 sm:p-8 border border-black/[0.06] space-y-6">
+          <div className="stayvora-checkout-form lg:col-span-7 bg-cream rounded-2xl p-6 sm:p-8 border border-black/[0.06] space-y-6">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-forest">Guest details</h2>
               <span className="inline-flex items-center gap-1.5 text-xs text-forest/60">

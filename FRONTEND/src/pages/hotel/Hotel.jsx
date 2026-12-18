@@ -168,6 +168,11 @@ const Hotel = () => {
     setGalleryOpen(true);
   };
 
+  const handlePhotoError = (e) => {
+    e.currentTarget.onerror = null;
+    e.currentTarget.src = FALLBACK_HOTEL_IMAGES[1];
+  };
+
   const handleMove = (dir) => {
     setSlideNumber((prev) =>
       dir === "l"
@@ -241,7 +246,7 @@ const Hotel = () => {
     <div className="min-h-screen flex flex-col bg-white text-forest">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <main className="stayvora-hotel flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
         {loading && (
           <div className="space-y-6">
             <div className="h-10 w-1/3 bg-cream rounded-xl animate-pulse" />
@@ -324,6 +329,7 @@ const Hotel = () => {
                 <img
                   src={photos[0]}
                   alt={`${hotel.name} primary view`}
+                  onError={handlePhotoError}
                   className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                 />
                 <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur text-xs font-semibold text-forest shadow-soft">
@@ -343,6 +349,9 @@ const Hotel = () => {
                     <img
                       src={photo}
                       alt={`${hotel.name} gallery ${index + 2}`}
+                      loading="lazy"
+                      decoding="async"
+                      onError={handlePhotoError}
                       className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                     />
                   </button>
@@ -674,6 +683,7 @@ const Hotel = () => {
             <img
               src={photos[slideNumber]}
               alt={`${hotel?.name || "Property"} photo ${slideNumber + 1}`}
+              onError={handlePhotoError}
               className="w-full h-full object-contain"
             />
           </div>

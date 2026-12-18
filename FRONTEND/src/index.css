@@ -4,22 +4,30 @@
 
 @layer base {
   html {
-    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    color: #142B2B;
-    background-color: #FFFFFF;
+    font-family: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #29332B;
+    background-color: #F7F4EC;
     scroll-behavior: smooth;
   }
 
   body {
     margin: 0;
     padding: 0;
-    background-color: #FFFFFF;
-    color: #142B2B;
+    background-color: #F7F4EC;
+    color: #29332B;
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   }
 }
 
-/* Custom scrollbar for clean editorial feel */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -30,34 +38,33 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C7D4CE;
+  background: #D0CCBE;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2F6B5F;
+  background: #66735B;
 }
 
-/* Stayvora overrides for react-date-range */
 .stayvora-daterange .rdrCalendarWrapper {
-  font-family: "Inter", system-ui, sans-serif;
-  color: #142B2B;
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: #29332B;
   border-radius: 16px;
 }
 
 .stayvora-daterange .rdrDayToday .rdrDayNumber span:after {
-  background: #2F6B5F;
+  background: #66735B;
 }
 
 .stayvora-daterange .rdrSelected,
 .stayvora-daterange .rdrInRange,
 .stayvora-daterange .rdrStartEdge,
 .stayvora-daterange .rdrEndEdge {
-  background: #2F6B5F;
+  background: #66735B;
 }
 
 .stayvora-daterange .rdrDayNumber span {
-  color: #142B2B;
+  color: #29332B;
 }
 
 .stayvora-daterange .rdrDayPassive .rdrDayNumber span {
@@ -70,5 +77,201 @@
 }
 
 .stayvora-daterange .rdrNextPrevButton:hover {
-  background: #EAF2EE;
+  background: #E9E9DF;
+}
+
+.stayvora-nav {
+  background: rgba(250, 248, 242, 0.96);
+  border-color: rgba(73, 78, 64, 0.13);
+}
+
+.bg-white {
+  background-color: #fcfbf7;
+}
+
+.stayvora-wordmark {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+}
+
+.stayvora-hero {
+  position: relative;
+  min-height: 690px;
+  display: flex;
+  align-items: center;
+  overflow: visible;
+  color: #fff;
+  background-color: #343a30;
+  background-image:
+    linear-gradient(90deg, rgba(20, 25, 21, 0.64) 0%, rgba(20, 25, 21, 0.32) 54%, rgba(20, 25, 21, 0.08) 100%),
+    linear-gradient(0deg, rgba(20, 25, 21, 0.33), transparent 56%),
+    url("https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=2400&q=88");
+  background-position: center, center, center 55%;
+  background-size: cover;
+}
+
+.stayvora-hero__inner {
+  width: 100%;
+  padding-top: 5rem;
+  padding-bottom: 5rem;
+}
+
+.stayvora-hero__copy {
+  max-width: 720px;
+  margin-bottom: 2.75rem;
+}
+
+.stayvora-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+  color: #e6d6b3;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.stayvora-hero__eyebrow::before {
+  width: 2rem;
+  height: 1px;
+  background: #c9ad7c;
+  content: "";
+}
+
+.stayvora-hero__copy h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(3.5rem, 7vw, 6.4rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.stayvora-hero__copy h1 em {
+  color: #e7d8b8;
+  font-weight: 400;
+}
+
+.stayvora-hero__copy p {
+  margin: 1.35rem 0 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+  letter-spacing: 0.015em;
+}
+
+.stayvora-search {
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 1.15rem;
+  background: rgba(250, 248, 242, 0.97);
+  box-shadow: 0 24px 70px rgba(19, 24, 19, 0.25);
+  backdrop-filter: blur(18px);
+}
+
+.stayvora-search input {
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.stayvora-property-card {
+  border-color: rgba(73, 78, 64, 0.12);
+  border-radius: 1.1rem;
+  box-shadow: 0 8px 26px rgba(41, 51, 43, 0.055);
+}
+
+.stayvora-property-card:hover {
+  box-shadow: 0 18px 42px rgba(41, 51, 43, 0.13);
+  transform: translateY(-3px);
+}
+
+.stayvora-auth-main {
+  position: relative;
+  isolation: isolate;
+  min-height: 570px;
+}
+
+.stayvora-auth-main::before {
+  position: absolute;
+  z-index: -1;
+  inset: 1.25rem 0;
+  border-radius: 1.75rem;
+  background:
+    linear-gradient(rgba(38, 43, 35, 0.32), rgba(38, 43, 35, 0.32)),
+    url("https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=2000&q=85") center 52% / cover;
+  content: "";
+}
+
+.stayvora-auth-card {
+  border-color: rgba(255, 255, 255, 0.8);
+  background: rgba(250, 248, 242, 0.96);
+  box-shadow: 0 28px 80px rgba(28, 35, 29, 0.2);
+  backdrop-filter: blur(16px);
+}
+
+.stayvora-list-search {
+  background: #f0ede4;
+  border-color: rgba(73, 78, 64, 0.13);
+}
+
+.stayvora-listings > div:first-child {
+  border-color: rgba(73, 78, 64, 0.15);
+}
+
+.stayvora-hotel {
+  padding-top: 2.5rem;
+}
+
+.stayvora-hotel img {
+  background-color: #e9e5db;
+}
+
+.stayvora-checkout-form {
+  border-color: rgba(73, 78, 64, 0.12);
+  box-shadow: 0 12px 36px rgba(41, 51, 43, 0.055);
+}
+
+.stayvora-booking-card {
+  border-color: rgba(73, 78, 64, 0.13);
+  box-shadow: 0 10px 28px rgba(41, 51, 43, 0.06);
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.stayvora-booking-card:hover {
+  box-shadow: 0 16px 38px rgba(41, 51, 43, 0.11);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 767px) {
+  .stayvora-hero {
+    min-height: auto;
+    background-position: center, center, 60% center;
+  }
+
+  .stayvora-hero__inner {
+    padding-top: 4.5rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .stayvora-hero__copy {
+    margin-bottom: 2rem;
+  }
+
+  .stayvora-hero__copy h1 {
+    font-size: clamp(3.2rem, 14vw, 5rem);
+  }
+
+  .stayvora-auth-main {
+    min-height: 0;
+  }
+
+  .stayvora-auth-main::before {
+    inset: 0;
+    border-radius: 0;
+  }
+
+  .stayvora-hotel {
+    padding-top: 1.5rem;
+  }
 }
